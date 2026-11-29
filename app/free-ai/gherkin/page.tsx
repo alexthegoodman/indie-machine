@@ -38,9 +38,8 @@ const FACTS: { label: string; title: string; body: React.ReactNode }[] = [
     title: "The chat Yumon, retrained on Gherkin",
     body: (
       <>
-        This is the loop1 model from the <Link href="/free-ai" className="text-accent hover:underline">/free-ai</Link>{" "}
-        chat, extended to a 1,024-token context and fine-tuned on 12,000 generated feature files (7.5M tokens, mostly
-        300 to 950 tokens each): forms, lists, toolbars, sign-in, settings and CRUD APIs, plus creative apps and games,
+        A smaller Yumon (10.4M parameters, 512-token context) fine-tuned on 12,000 generated feature files (4.0M
+        tokens, mostly 165 to 480 tokens each): forms, lists, toolbars, sign-in, settings and CRUD APIs, plus creative apps and games,
         over 36 domains. Recipes, vehicles, playlists and courses were left out of training, and the app and game
         examples use names it never saw, so the examples test whether it generalizes. It is not a chat model: it only
         continues text.
@@ -75,7 +74,7 @@ const FACTS: { label: string; title: string; body: React.ReactNode }[] = [
     title: "Nothing leaves this tab",
     body: (
       <>
-        The 12.1 MB of int4 weights download once and run on WebGPU, or on the CPU without an adapter. Yumon&apos;s
+        The 7.0 MB of int4 weights download once and run on WebGPU, or on the CPU without an adapter. Yumon&apos;s
         tokenizer lowercases everything, so the page capitalizes keywords for display; tick &quot;as written&quot; to
         see the raw output. Usage stats are counts and timings only.
       </>
