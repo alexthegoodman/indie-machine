@@ -1,15 +1,12 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   GHERKIN_DEFAULTS,
   GHERKIN_LIMITS,
-  GHERKIN_WEIGHTS_MB,
   displayGherkin,
-  gherkinStore,
-  stopGherkin,
-  wakeGherkin,
-  writeGherkin,
+  gherkinModel,
+  type GherkinModel,
   type GherkinSettings,
   type GherkinState,
 } from "@/lib/yumon/gherkin";
@@ -20,7 +17,9 @@ import { GherkinCompiler } from "./GherkinCompiler";
  * and game openings phrased like the training set but with app and game names it never saw (some
  * from yumon-pet gherkin_proc_eval_prompts), and a short sign-in one.
  */
-const EXAMPLES: { label: string; text: string }[] = [
+export type GherkinExample = { label: string; text: string };
+
+const GHERKIN_EXAMPLES: GherkinExample[] = [
   {
     label: "Recipe form",
     text: "Feature: Recipe form\n  As a cook\n  I want to save my recipes\n  So that I can cook them again\n\n  Scenario:",
@@ -74,9 +73,28 @@ const END_TEXT = {
 const btn =
   "inline-flex h-9 cursor-pointer items-center border border-line/28 px-3 text-[11px] tracking-[0.1em] text-ink-300 hover:border-accent hover:text-ink-100 disabled:cursor-default disabled:opacity-40";
 
-export function GherkinWriter() {
-  const g = useSyncExternalStore(gherkinStore.subscribe, gherkinStore.get, gherkinStore.get);
-  const [opening, setOpening] = useState(EXAMPLES[0].text);
+/**
+ * The writer for a Gherkin Yumon. Defaults are /free-ai/gherkin's; /free-ai/game-logic passes its own
+ * model, examples and compiler panel (`renderCompiler` gets the feature in display form).
+ */
+export function GherkinWriter({
+  model = gherkinModel,
+  examples = GHERKIN_EXAMPLES,
+  base = "shinebird maxfly (512 tokens)",
+  compileLabel = "COMPILE TO TYPESCRIPT",
+  renderCompiler = (source, stamp) => <GherkinCompiler source={source} stamp={stamp} />,
+  onCompile,
+}: {
+  model?: GherkinModel;
+  examples?: GherkinExample[];
+  base?: string;
+  compileLabel?: string;
+  renderCompiler?: (source: string, stamp: number) => ReactNode;
+  /** Given: Compile hands the feature to the page's own compiler instead of opening one below. */
+  onCompile?: (source: string) => void;
+} = {}) {
+  const g = useSyncExternalStore(model.store.subscribe, model.store.get, model.store.get);
+  const [opening, setOpening] = useState(examples[0].text);
   const [fromExample, setFromExample] = useState(true);
   const [settings, setSettings] = useState<GherkinSettings>({ ...GHERKIN_DEFAULTS });
   const [asWritten, setAsWritten] = useState(false);
@@ -89,7 +107,7 @@ export function GherkinWriter() {
   const full = draft ? draft.prompt + draft.text : "";
   const dot = g.status === "error" ? "bg-red-400" : g.status === "idle" ? "bg-ink-500" : g.status === "loading" ? "animate-pulse bg-accent" : "bg-accent";
 
-  const write = () => void writeGherkin(opening, settings, fromExample ? "example" : "input");
+  const write = () => void model.write(opening, settings, fromExample ? "example" : "input");
   const set = (patch: Partial<GherkinSettings>) => setSettings((s) => ({ ...s, ...patch }));
 
   async function copy() {
@@ -113,7 +131,7 @@ export function GherkinWriter() {
             <span className="text-[10px] text-ink-500">Yumon continues from the last character</span>
           </div>
           <div className="mt-3 flex flex-wrap gap-2" data-testid="gherkin-examples">
-            {EXAMPLES.map((e) => (
+            {examples.map((e) => (
               <button
                 key={e.label}
                 type="button"
@@ -148,7 +166,7 @@ export function GherkinWriter() {
           />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             {writing ? (
-              <button type="button" onClick={stopGherkin} className="h-10 cursor-pointer border border-accent px-4 font-display text-xs font-semibold tracking-[0.08em] text-accent hover:bg-accent/10">
+              <button type="button" onClick={model.stop} className="h-10 cursor-pointer border border-accent px-4 font-display text-xs font-semibold tracking-[0.08em] text-accent hover:bg-accent/10">
                 STOP
               </button>
             ) : (
@@ -158,7 +176,7 @@ export function GherkinWriter() {
                 disabled={!opening.trim() || g.status === "loading"}
                 className="h-10 cursor-pointer border border-accent px-4 font-display text-xs font-semibold tracking-[0.08em] text-accent hover:bg-accent/10 disabled:cursor-default disabled:opacity-40"
               >
-                {g.status === "idle" ? `WAKE YUMON AND CONTINUE · ${GHERKIN_WEIGHTS_MB} MB` : g.status === "loading" ? `DOWNLOADING ${Math.round(g.progress * 100)}%` : "CONTINUE"}
+                {g.status === "idle" ? `WAKE YUMON AND CONTINUE · ${model.weightsMB} MB` : g.status === "loading" ? `DOWNLOADING ${Math.round(g.progress * 100)}%` : "CONTINUE"}
               </button>
             )}
             <span className="text-[10px] text-ink-500">Ctrl+Enter</span>
@@ -191,10 +209,10 @@ export function GherkinWriter() {
                 type="button"
                 className={`${btn} border-accent/50 text-accent`}
                 disabled={!draft?.text || writing}
-                onClick={() => setCompileReq({ source: displayGherkin(full), stamp: Date.now() })}
+                onClick={() => (onCompile ? onCompile(displayGherkin(full)) : setCompileReq({ source: displayGherkin(full), stamp: Date.now() }))}
                 data-testid="gherkin-compile"
               >
-                COMPILE TO TYPESCRIPT
+                {compileLabel}
               </button>
             </div>
           </div>
@@ -225,7 +243,7 @@ export function GherkinWriter() {
           )}
         </div>
 
-        {compileReq && <GherkinCompiler source={compileReq.source} stamp={compileReq.stamp} />}
+        {compileReq && renderCompiler(compileReq.source, compileReq.stamp)}
       </section>
 
       <aside aria-label="Model" className="flex flex-col gap-5 border border-line/25 bg-panel/15 p-4">
@@ -243,16 +261,16 @@ export function GherkinWriter() {
             </p>
           )}
           <dl className="mt-3 divide-y divide-line/15 font-mono text-[11px]">
-            <Row k="CHECKPOINT" v="gherkin-proc-512-maxfly · int4" />
-            <Row k="BASE" v="shinebird maxfly (512 tokens)" />
+            <Row k="CHECKPOINT" v={model.checkpoint} />
+            <Row k="BASE" v={base} />
             <Row k="PARAMETERS" v="10.4M" />
-            <Row k="WEIGHTS" v={`${GHERKIN_WEIGHTS_MB} MB`} />
+            <Row k="WEIGHTS" v={`${model.weightsMB} MB`} />
             <Row k="CONTEXT" v="512 tokens" />
             <Row k="RUNTIME" v="Hyperfield (WebGPU / CPU)" />
           </dl>
           {g.status === "idle" && (
-            <button type="button" onClick={() => void wakeGherkin()} className={`${btn} mt-3 w-full justify-center border-accent/50 text-accent`}>
-              WAKE YUMON · {GHERKIN_WEIGHTS_MB} MB
+            <button type="button" onClick={() => void model.wake()} className={`${btn} mt-3 w-full justify-center border-accent/50 text-accent`}>
+              WAKE YUMON · {model.weightsMB} MB
             </button>
           )}
         </div>
