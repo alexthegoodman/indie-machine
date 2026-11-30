@@ -10,13 +10,10 @@ const TITLE = "Game Logic in Gherkin, Compiled to a Playable Game | Yumon | Indi
 const DESCRIPTION =
   "Write a small 2D game as Gherkin rules (Background = the world, each Scenario = one rule) and compile it to TypeScript you can play in your browser. Yumon, fine-tuned on game logic, can write the rules for you.";
 
-// Unlisted until the game-logic checkpoint is trained and uploaded: not in the sitemap or the
-// /free-ai links, and not indexed.
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/free-ai/game-logic" },
-  robots: { index: false, follow: true },
   openGraph: { title: `Game logic in Gherkin | Yumon | ${SITE_NAME}`, description: DESCRIPTION, url: "/free-ai/game-logic", siteName: SITE_NAME, type: "website" },
 };
 
@@ -38,7 +35,8 @@ const FACTS: { label: string; title: string; body: React.ReactNode }[] = [
     body: (
       <>
         This Yumon is the 10.4M-parameter Gherkin model fine-tuned again on game logic only: 10,000 generated features (3.8M tokens) across
-        nine kinds of game, from collectors and shooters to platformers and breakout. The examples use nouns and names it never saw.
+        nine kinds of game, from collectors and shooters to platformers and breakout. On 300 held-out features it predicts the next token
+        right 90.1% of the time at full precision; the 7.0 MB int4 copy runs here. The examples use nouns and names it never saw.
       </>
     ),
   },

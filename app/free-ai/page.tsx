@@ -75,7 +75,7 @@ export default function FreeAiPage() {
         <YumonThreads />
       </div>
 
-      <div className="px-3 pb-10 sm:px-6 lg:px-8">
+      <div className="grid gap-4 px-3 pb-10 sm:px-6 md:grid-cols-2 lg:px-8">
         <Link
           href="/free-ai/gherkin"
           className="group flex flex-wrap items-center justify-between gap-3 border border-accent/30 bg-accent/5 p-5 hover:border-accent/60"
@@ -89,6 +89,20 @@ export default function FreeAiPage() {
             </span>
           </span>
           <span className="text-xs font-semibold text-accent group-hover:underline">TRY IT -&gt;</span>
+        </Link>
+        <Link
+          href="/free-ai/game-logic"
+          className="group flex flex-wrap items-center justify-between gap-3 border border-accent/30 bg-accent/5 p-5 hover:border-accent/60"
+          data-testid="game-logic-link"
+        >
+          <span>
+            <span className="block text-[11px] tracking-[0.14em] text-accent">// NEW · FINE-TUNE</span>
+            <span className="mt-1 block font-display text-lg font-bold text-ink-100">Write a game in Gherkin</span>
+            <span className="mt-1 block text-xs text-ink-400">
+              A Yumon fine-tuned on game logic writes the rules, and they compile to a small game you can play in the browser.
+            </span>
+          </span>
+          <span className="text-xs font-semibold text-accent group-hover:underline">PLAY IT -&gt;</span>
         </Link>
       </div>
 

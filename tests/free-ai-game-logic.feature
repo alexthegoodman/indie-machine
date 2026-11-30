@@ -1,7 +1,7 @@
 Feature: /free-ai/game-logic
   Game-logic Gherkin compiled to a playable game in the browser, next to a writer for the game-logic
-  Yumon. The model is not trained yet, so the page must work without it: the compiler starts on a
-  complete example game. Run against a build:
+  Yumon (int4 on Vercel Blob). The compiler starts on a complete example game, so it also works
+  before the model loads. Run against a build:
     npx next build && npx next start -p 3123
     BASE_URL=http://localhost:3123 PLAYWRIGHT_CORE=../hyperfield/node_modules/playwright-core node tests/free-ai-game-logic.test.mjs
 
@@ -26,9 +26,16 @@ Feature: /free-ai/game-logic
     When the starter game runs
     Then the page made no request that the game itself caused
 
-  Scenario: The writer offers game openings and reports a missing model
-    Then the writer's examples are the 8 held-out game openings
-    And waking Yumon shows the load error instead of falling back to another model
+  Scenario: Yumon writes a game from an opening and it compiles
+    Given the writer's examples are the 8 held-out game openings
+    When I pick "Collector", set temperature 0 and wake Yumon
+    Then it loads the game-logic model (Blob yumon/gherkin-game-maxfly-int4/), not the app Gherkin one
+    And Compile to a game sends its feature to the compiler
+    And at least 90% of its lines match a template and the game runs
+
+  Scenario: /free-ai links to the page
+    Then /free-ai has a link to /free-ai/game-logic
+    And the sitemap lists it and the page is not noindex
 
   Scenario: /free-ai/gherkin still works after the writer refactor
     When I open /free-ai/gherkin

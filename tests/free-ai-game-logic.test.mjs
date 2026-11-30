@@ -41,7 +41,8 @@ async function waitFor(fn, what, ms = 20_000) {
   }
 }
 
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+// WebGPU in headless Chrome needs these; without an adapter Yumon runs on the CPU.
+const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--enable-unsafe-webgpu", "--enable-gpu"] });
 const context = await browser.newContext({ viewport: { width: 1600, height: 1100 }, reducedMotion: "reduce" });
 await context.addInitScript(() => {
   try {
@@ -152,19 +153,44 @@ await scenario("The preview cannot reach the network", async () => {
   assert.equal(sandbox, "allow-scripts");
 });
 
-await scenario("The writer offers game openings and reports a missing model", async () => {
+await scenario("Yumon writes a game from an opening and it compiles", async () => {
   const examples = page.getByTestId("gherkin-examples").getByRole("button");
   assert.deepEqual(await examples.allTextContents(), ["Collector", "Catcher", "Shooter", "Platformer", "Breakout", "Keys and doors", "Survival", "Finish a rule"]);
-  const opening = await page.locator("#gherkin-opening").inputValue();
-  assert.match(opening, /^Feature: Lantern Rush/);
-  await page.getByRole("complementary", { name: "Model" }).getByRole("button", { name: /WAKE YUMON/ }).click();
-  const status = page.getByTestId("gherkin-status");
-  await waitFor(async () => (await status.textContent())?.includes("ERROR"), "the load error", 30_000);
-  const alert = await page.getByRole("complementary", { name: "Model" }).getByRole("alert").textContent();
-  assert.match(alert, /Could not load Yumon/);
-  assert.ok(!requests.some((u) => u.includes("gherkin-proc-512-maxfly")), "fell back to the app Gherkin model");
-  assert.ok(requests.some((u) => u.includes("/yumon/gherkin-game-maxfly-int4/")), "never asked for the game model");
-  await shot(page.getByRole("region", { name: "Gherkin writer" }), "game-logic-writer-error");
+  await examples.filter({ hasText: "Collector" }).click();
+  // Greedy, so the run is repeatable.
+  await page.getByRole("complementary", { name: "Model" }).getByRole("slider", { name: "Temperature" }).evaluate((el) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, "0");
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.getByRole("button", { name: /WAKE YUMON AND CONTINUE/ }).click();
+  const meta = page.getByTestId("gherkin-meta");
+  const done = await waitFor(async () => {
+    const t = (await meta.textContent().catch(() => "")) ?? "";
+    return /ended the feature|context|token limit/.test(t) ? t : null;
+  }, "Yumon's feature", 180_000);
+  assert.ok(requests.some((u) => u.includes("/yumon/gherkin-game-maxfly-int4/model-int4.safetensors")), "did not load the game model");
+  assert.ok(!requests.some((u) => u.includes("gherkin-proc-512-maxfly")), "loaded the app Gherkin model");
+  await shot(page.getByRole("region", { name: "Gherkin writer" }), "game-logic-yumon");
+  await page.getByTestId("gherkin-compile").click();
+  await waitFor(async () => !(await page.getByTestId("game-compile-src").inputValue()).includes("before the beetles catch you"), "Yumon's feature in the compiler");
+  await waitFor(async () => (await report.textContent())?.includes("rule"), "the compile report");
+  const text = await report.textContent();
+  const [, lines, matched] = /(\d+) lines · (\d+) matched/.exec(text);
+  console.log(`      ${done.trim()}`);
+  console.log(`      compiled: ${text}`);
+  assert.ok(Number(matched) / Number(lines) >= 0.9, text);
+  await gameFrame();
+  await shot(compiler, "game-logic-yumon-game");
+  assert.deepEqual(errors, []);
+});
+
+await scenario("/free-ai links to the page", async () => {
+  await page.goto(`${BASE_URL}/free-ai`, { waitUntil: "domcontentloaded" });
+  assert.equal(await page.getByTestId("game-logic-link").getAttribute("href"), "/free-ai/game-logic");
+  const sitemap = await (await fetch(`${BASE_URL}/sitemap.xml`)).text();
+  assert.match(sitemap, /\/free-ai\/game-logic</);
+  const html = await (await fetch(`${BASE_URL}/free-ai/game-logic`)).text();
+  assert.doesNotMatch(html, /name="robots" content="noindex/);
 });
 
 await scenario("/free-ai/gherkin still works after the writer refactor", async () => {
