@@ -101,7 +101,11 @@ export function HomeYumon() {
       <header className="im-home-top">
         <span className="im-home-mark">
           <Creature mood={mood} small />
+          <div>
+            <h2>Yumon</h2>
           <span><strong>Free AI</strong> by <em>Indie Machine</em></span>
+          </div>
+          
         </span>
         {chatting ? (
           <button type="button" onClick={startOver} disabled={writing} className="im-home-ghost">
