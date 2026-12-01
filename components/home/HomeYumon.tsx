@@ -8,7 +8,7 @@ import { hydrateThreads, newThread, sendInThread, serverThreads, stopReply, thre
 // one big question and nothing else. Conversations are ordinary /free-ai threads (lib/yumon/threads.ts),
 // so they stay in this browser's thread list; each visit starts a fresh one on the first message.
 
-const PROMPTS = ["Hi Yumon!", "Who are you?", "Tell me a story", "What makes you happy?"];
+const PROMPTS = ["Hi Yumon!", "Tell me a story", "Who is the President?", "Write a poem"];
 
 type Mood = "rest" | "typing" | "thinking" | "talking";
 
@@ -101,7 +101,7 @@ export function HomeYumon() {
       <header className="im-home-top">
         <span className="im-home-mark">
           <Creature mood={mood} small />
-          <span>Yumon</span>
+          <span><strong>Free AI</strong> by <em>Indie Machine</em></span>
         </span>
         {chatting ? (
           <button type="button" onClick={startOver} disabled={writing} className="im-home-ghost">
