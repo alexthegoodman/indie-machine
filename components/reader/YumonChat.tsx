@@ -94,12 +94,12 @@ export function YumonChat() {
       </header>
 
       <div className={`${open ? "flex" : "hidden"} h-[min(70dvh,560px)] min-h-0 flex-col xl:flex xl:h-auto xl:flex-1`}>
-        <YumonMascot
+        {/* <YumonMascot
           status={s.status}
           writing={s.status === "thinking"}
           hasText={last?.who === "yumon" && !!last.text}
           className="h-44 shrink-0 border-b border-line/18"
-        />
+        /> */}
         <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3.5 [scrollbar-width:thin]">
           <Bubble who="yumon">
             Hi, I&apos;m Yumon. I&apos;m a tiny language model (10M parameters) running on a plain CPU on the Indie Machine
