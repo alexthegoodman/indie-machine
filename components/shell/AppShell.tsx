@@ -203,6 +203,14 @@ export function AppShell({
 
   // The analytics dashboard is a tool, not a page of the blog: no rail, bars or dock.
   if (pathname.startsWith("/insights")) return <>{children}</>;
+  // The home page is only Yumon (components/home/HomeYumon.tsx): no rail, bars, dock or footer.
+  if (pathname === "/")
+    return (
+      <>
+        <AnalyticsTracker />
+        {children}
+      </>
+    );
 
   const toggleMenu = () => {
     if (window.matchMedia("(min-width: 1024px)").matches) setPreference("railCompact", !compact);
