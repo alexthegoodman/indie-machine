@@ -494,7 +494,7 @@ function AgentPanel({ y, thread, dot, busy }: { y: YumonState; thread?: Thread; 
 
   return (
     <div className="flex flex-col gap-5 p-4">
-      <YumonMascot status={y.status} writing={busy} hasText={!!last && last.who === "yumon" && !!last.text} className="h-56 shrink-0 border border-line/18 bg-ink/40" />
+      {/* <YumonMascot status={y.status} writing={busy} hasText={!!last && last.who === "yumon" && !!last.text} className="h-56 shrink-0 border border-line/18 bg-ink/40" /> */}
       <div>
         <div className="text-[10px] tracking-[0.14em] text-accent">// AGENT</div>
         <div className="mt-2 flex items-center gap-3">
