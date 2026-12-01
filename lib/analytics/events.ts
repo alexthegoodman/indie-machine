@@ -15,7 +15,7 @@ export const EVENT_NAMES = {
   launch_submit: "A Visitor Launch was submitted: { ok, code }.",
   ad_click: "A sponsor or house ad was clicked: { ad, placement, booked }.",
   yumon_open: "The Yumon chat was expanded on a narrow screen: { status }.",
-  yumon_load: "Yumon was woken on a post or /free-ai: { ok, ms, backend, fallback, auto, err? } (auto = loaded without a click, after an earlier visit).",
+  yumon_load: "The server Yumon was warmed on a post or /free-ai (first focus or open): { ok, ms, backend, err? } (backend = server; older rows: webgpu | cpu, fallback, auto).",
   yumon_message: "A message to Yumon: { ok, turn, source, chars, tokens, msPerToken, memories, backend, stopped?, err? } (source = input | suggestion | regenerate; regenerate and stopped only on /free-ai). No message text.",
   yumon_thread: "A /free-ai thread action: { action, threads } (action = new | rename | pin | delete | delete_all | export). No titles or text.",
   yumon_clear: "The Yumon chat was cleared: { turns }.",

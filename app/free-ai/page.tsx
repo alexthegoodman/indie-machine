@@ -11,7 +11,7 @@ const IMAGE = "/images/free-ai-yumon-threads.png";
 
 const TITLE = "Free AI In Your Browser | Yumon | Indie Machine";
 const DESCRIPTION =
-  "Chat with Yumon, a free 21M-parameter AI that runs in your browser on WebGPU. No account, no server, no API key. Threads are saved on your device.";
+  "Chat with Yumon, a free 10M-parameter AI, right in your browser. Nothing to download, no account, no API key. Threads are saved on your device.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -35,12 +35,12 @@ export const metadata: Metadata = {
 
 const FACTS: { label: string; title: string; body: React.ReactNode }[] = [
   {
-    label: "// IN YOUR BROWSER",
-    title: "No server in the loop",
+    label: "// NOTHING TO DOWNLOAD",
+    title: "A tiny model on a plain CPU",
     body: (
       <>
-        Yumon&apos;s weights (12.1 MB, int4) download once, then every reply is computed on your machine with WebGPU, or on
-        the CPU when the browser has no WebGPU adapter. There is no inference endpoint to send your messages to.
+        Yumon (12.1 MB, int8) runs on our server&apos;s CPU, no GPU, so the chat is ready the moment the page is. Your
+        message and the earlier turns of the thread are sent with each reply request and are not stored on the server.
       </>
     ),
   },
@@ -60,7 +60,7 @@ const FACTS: { label: string; title: string; body: React.ReactNode }[] = [
     title: "Small, and honest about it",
     body: (
       <>
-        Yumon is a 21.1M-parameter decoder trained in the yumon-pet project. It chats, it remembers the
+        Yumon is a 10.4M-parameter decoder (shinebird-maxfly) trained in the yumon-pet project. It chats, it remembers the
         thread it is in, and it often says odd things. It does not use tools or browse yet. This page grows as Yumon
         does.
       </>
@@ -127,8 +127,9 @@ export default function FreeAiPage() {
           <div className="text-[11px] tracking-[0.14em] text-accent">// MIT LICENSED</div>
           <h2 className="mt-2 font-display text-2xl font-bold text-ink-100">Read every line that runs here</h2>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-300">
-            The runtime is Hyperfield, our TypeScript ML library with WebGPU and CPU backends. It reads Yumon&apos;s
-            quantized safetensors and BPE tokenizer directly and runs the decoder with a KV cache. The model and its
+            The runtime is Hyperfield, our TypeScript ML library with WebGPU and CPU backends; this chat uses the CPU
+            backend in Node. It reads Yumon&apos;s quantized safetensors and BPE tokenizer directly and runs the decoder
+            with a KV cache. The model and its
             training code are in the yumon-pet repository.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-4 text-xs">

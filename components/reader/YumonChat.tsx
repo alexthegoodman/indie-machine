@@ -3,11 +3,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { YumonMascot } from "@/components/mascot/YumonMascot";
 import { track } from "@/lib/analytics/client";
-import { WEIGHTS_MB, clearYumon, sendToYumon, wakeYumon, wantsAutoLoad, yumonStore, type YumonState } from "@/lib/yumon/session";
+import { clearYumon, sendToYumon, wakeYumon, yumonStore, type YumonState } from "@/lib/yumon/session";
 
 const SUGGESTIONS = ["Hi Yumon!", "What do you like to do?", "Tell me a story", "How are you feeling?"];
-/** Tailwind's xl breakpoint: the chat is a full-height column from here up, collapsed below. */
-const WIDE = "(min-width: 80rem)";
 
 const STATUS_TEXT: Record<YumonState["status"], string> = {
   idle: "ASLEEP",
@@ -17,21 +15,17 @@ const STATUS_TEXT: Record<YumonState["status"], string> = {
   error: "ERROR",
 };
 
-// The post page's chat with Yumon, the Hyperfield port of the yumon-pet decoder (21M params,
-// int4). It runs in the reader's browser; nothing is downloaded until they wake it, or until a
-// later visit from a browser that already did.
+// The post page's chat with Yumon, the Hyperfield port of the yumon-pet decoder (shinebird-maxfly,
+// 10.4M params, int8). It runs on the server (app/api/yumon), so the chat is ready on first paint;
+// pointing at, opening or focusing the chat warms a cold function before the first message.
 export function YumonChat() {
   const s = useSyncExternalStore(yumonStore.subscribe, yumonStore.get, yumonStore.get);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const busy = s.status === "loading" || s.status === "thinking";
+  const busy = s.status === "thinking";
   const last = s.messages[s.messages.length - 1];
-
-  useEffect(() => {
-    if (s.status === "idle" && wantsAutoLoad() && (open || window.matchMedia(WIDE).matches)) void wakeYumon(true);
-  }, [open, s.status]);
 
   useEffect(() => {
     const el = listRef.current;
@@ -39,7 +33,10 @@ export function YumonChat() {
   }, [s.messages, s.status]);
 
   function toggle() {
-    if (!open) track("yumon_open", { status: s.status });
+    if (!open) {
+      track("yumon_open", { status: s.status });
+      void wakeYumon();
+    }
     setOpen(!open);
   }
 
@@ -58,6 +55,7 @@ export function YumonChat() {
     <section
       aria-label="Chat with Yumon"
       data-track-area="Yumon chat"
+      onPointerEnter={() => void wakeYumon()}
       className="flex flex-col border border-line/22 bg-panel/30 xl:h-full xl:min-h-0"
     >
       <header className="flex min-h-12 items-center gap-3 border-b border-line/18 px-3.5">
@@ -104,56 +102,10 @@ export function YumonChat() {
         />
         <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3.5 [scrollbar-width:thin]">
           <Bubble who="yumon">
-            Hi, I&apos;m Yumon. I&apos;m a tiny language model (21M parameters) running right here in your browser, not on a
+            Hi, I&apos;m Yumon. I&apos;m a tiny language model (10M parameters) running on a plain CPU on the Indie Machine
             server. I&apos;m still learning, so I say strange things. Talk to me anyway?
           </Bubble>
 
-          {s.status === "idle" && (
-            <div className="border border-dashed border-accent/40 p-3.5">
-              <p className="font-display text-[13px] leading-relaxed text-ink-300">
-                Waking Yumon downloads {WEIGHTS_MB} MB of weights once. It runs on your GPU with WebGPU, or on the CPU if
-                your browser has no WebGPU.
-              </p>
-              <button
-                type="button"
-                onClick={() => void wakeYumon()}
-                className="mt-3 inline-flex h-11 cursor-pointer items-center bg-accent px-4 font-display text-xs font-semibold tracking-[0.08em] text-ink hover:bg-ink-100"
-              >
-                WAKE YUMON · {WEIGHTS_MB} MB
-              </button>
-            </div>
-          )}
-
-          {s.status === "loading" && (
-            <div className="border border-line/22 p-3.5" role="status">
-              <div className="flex justify-between text-[11px] tracking-[0.12em] text-ink-400">
-                <span>DOWNLOADING YUMON</span>
-                <span>{Math.round(s.progress * 100)}%</span>
-              </div>
-              <div className="mt-2 h-1 bg-line/12">
-                <div className="h-full bg-accent transition-[width]" style={{ width: `${Math.round(s.progress * 100)}%` }} />
-              </div>
-            </div>
-          )}
-
-          {s.status === "error" && (
-            <div className="border border-red-400/50 p-3.5 text-[13px] text-ink-300" role="alert">
-              Yumon could not wake up: {s.error}
-              <button
-                type="button"
-                onClick={() => void wakeYumon()}
-                className="mt-3 block h-10 cursor-pointer border border-line/32 px-3 text-[11px] tracking-[0.1em] text-ink-100 hover:border-accent"
-              >
-                TRY AGAIN
-              </button>
-            </div>
-          )}
-
-          {s.fellBack && s.status !== "loading" && (
-            <p className="text-[11px] leading-relaxed text-ink-500">
-              No WebGPU adapter here, so Yumon runs on the CPU. Replies take a little longer.
-            </p>
-          )}
 
           {s.messages.map((m) => (
             <Bubble key={m.id} who={m.who} meta={m.meta}>
@@ -186,8 +138,8 @@ export function YumonChat() {
             ref={inputRef}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            onFocus={() => s.status === "idle" && void wakeYumon()}
-            placeholder={s.status === "ready" ? "Say something to Yumon" : "Wake Yumon to chat"}
+            onFocus={() => void wakeYumon()}
+            placeholder="Say something to Yumon"
             autoComplete="off"
             maxLength={500}
             className="h-11 min-w-0 flex-1 border border-line/28 bg-ink px-3 font-display text-sm text-ink-100 placeholder:text-ink-500 focus:border-accent focus:outline-none"
@@ -201,7 +153,7 @@ export function YumonChat() {
           </button>
         </form>
         <p className="px-3 pb-3 text-[10px] leading-relaxed text-ink-500">
-          Yumon runs on your device. What you type stays in this tab.
+          Messages go to our server to write a reply and are not stored there. The conversation lives in this tab.
         </p>
       </div>
     </section>

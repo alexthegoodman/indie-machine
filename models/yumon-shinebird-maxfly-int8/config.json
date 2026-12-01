@@ -1,0 +1,99 @@
+{
+  "model": {
+    "vocab_size": 8192,
+    "embed_dim": 128,
+    "n_layers": 8,
+    "attn_heads": 8,
+    "ff_dim": 512,
+    "max_seq_len": 512,
+    "token_embed_dim": 256,
+    "tie_embeddings": true,
+    "ngram": {
+      "layers": [
+        0
+      ],
+      "num_clusters": 64,
+      "heads": 8,
+      "torus": [
+        16,
+        4
+      ]
+    },
+    "gated_attention": "elementwise",
+    "mlp_kind": "relu2",
+    "engram": {
+      "layers": [
+        1,
+        5
+      ],
+      "max_ngram": 4,
+      "heads": 3,
+      "head_dim": 16,
+      "table_rows": 8192,
+      "kernel": 4,
+      "pad_id": 0,
+      "hash": {
+        "1": {
+          "multipliers": [
+            124951,
+            66511,
+            242691,
+            209715
+          ],
+          "primes": [
+            8209,
+            8219,
+            8221,
+            8231,
+            8233,
+            8237,
+            8243,
+            8263,
+            8269
+          ]
+        },
+        "5": {
+          "multipliers": [
+            240723,
+            198719,
+            98255,
+            236513
+          ],
+          "primes": [
+            8273,
+            8287,
+            8291,
+            8293,
+            8297,
+            8311,
+            8317,
+            8329,
+            8353
+          ]
+        }
+      },
+      "som": [
+        {
+          "order": 3,
+          "coarsen": 2,
+          "size": 4913
+        },
+        {
+          "order": 4,
+          "coarsen": 2,
+          "size": 8209
+        }
+      ]
+    },
+    "loop": {
+      "core": [
+        2,
+        4
+      ],
+      "passes": 3,
+      "inject": "add_norm"
+    },
+    "weights": "model.safetensors"
+  },
+  "source": "checkpoints/yumon-shinebird-maxfly/code_128h_8l_8a_512ff_512len_b16_DecoderOnly_f32_tok256_ngram64x8_at0_som16x4_sig4-0.5_until0.25_engram4x3x16_r8192_som3c2-4c2_at1-5_loop3x2-4_gatee_relu2_tied"
+}

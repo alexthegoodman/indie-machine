@@ -96,8 +96,8 @@ async function awake(page) {
   await waitFor(async () => /AWAKE/.test(await agentStatus(page).innerText()), "Yumon to wake", WAKE_MS);
 }
 
+/** Yumon runs on the server: awake on first paint, and the page warms the function on mount. */
 async function wake(page) {
-  await app(page).getByRole("button", { name: /WAKE YUMON/ }).first().click();
   await awake(page);
 }
 
@@ -151,7 +151,7 @@ async function seeded(threads) {
 
 console.log(`\nFree AI BDD suite against ${BASE_URL}\n`);
 
-await scenario("The page shows the thread manager and downloads nothing until Yumon is woken", async () => {
+await scenario("The page shows the thread manager and downloads no model", async () => {
   const context = await newContext({ width: 1440, height: 900 });
   const page = await newPage(context);
   await page.goto(BASE_URL + PAGE);
@@ -163,8 +163,10 @@ await scenario("The page shows the thread manager and downloads nothing until Yu
   assert.ok(nav.x + nav.width <= head.x && head.x + head.width <= side.x, "list | thread | agent, left to right");
   assert.equal(await app(page).locator("h2").first().innerText(), "New thread");
   assert.equal(await page.locator('a[href*="YumonPortal"], a[href*="releases/download"]').count(), 0, "no Portal download");
-  assert.ok(!context.requests.some((u) => u.includes("/yumon/loop1-int4/")), "no model file requested before waking");
-  await shot(page, "free-ai-01-asleep");
+  assert.ok(!context.requests.some((u) => /\.safetensors|\/yumon\/[^/]+-int[48]\//.test(u)), "no model file requested");
+  await awake(page);
+  await waitFor(() => context.requests.some((u) => u.endsWith("/api/yumon")), "the warm-up request");
+  await shot(page, "free-ai-01-awake");
   assert.deepEqual(page.errors, []);
   await context.close();
 });
@@ -197,6 +199,7 @@ await scenario("Chatting names the thread and records usage without text", async
   assert.equal(load.length, 1);
   assert.equal(load[0].props.ok, true);
   assert.equal(load[0].p, PAGE);
+  assert.equal(load[0].props.backend, "server");
   assert.deepEqual(msgs.map((m) => [m.props.ok, m.props.source, m.props.turn]), [[true, "suggestion", 1], [true, "input", 2]]);
   const raw = JSON.stringify(context.events).toLowerCase();
   assert.ok(!raw.includes("favorite food") && !raw.includes("hi yumon"), "no message text in events");

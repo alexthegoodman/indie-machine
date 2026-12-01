@@ -1,6 +1,6 @@
 Feature: Free AI page with saved Yumon threads
-  /free-ai runs Yumon (the Hyperfield port of the yumon-pet decoder, int4) in the visitor's
-  browser, laid out like an agent manager: a thread list, the open thread, and an agent panel
+  /free-ai chats with Yumon (the Hyperfield port of the yumon-pet decoder, shinebird-maxfly
+  int8) running on the server at /api/yumon, laid out like an agent manager: a thread list, the open thread, and an agent panel
   with this thread's settings and stats. Threads, titles and settings are kept in
   localStorage (im-yumon-threads-v1). Usage goes to /api/events as yumon_* events with counts
   and timings, never message or title text.
@@ -8,17 +8,17 @@ Feature: Free AI page with saved Yumon threads
   Background:
     Given the production build is running at BASE_URL
 
-  Scenario: The page shows the thread manager and downloads nothing until Yumon is woken
+  Scenario: The page shows the thread manager and downloads no model
     When I open /free-ai at 1440x900
     Then the thread list, the open thread and the agent panel sit side by side
     And there is one empty thread called "New thread"
     And there is no Yumon Portal download link
     And no model file has been requested
+    And Yumon is awake and the page has warmed /api/yumon
 
   Scenario: Chatting names the thread and records usage without text
     When I open /free-ai at 1440x900
-    And I press WAKE YUMON
-    Then Yumon is awake within 90 seconds
+    Then Yumon is awake
     When I pick the "Hi Yumon!" suggestion
     Then Yumon replies
     And the thread is titled "Hi Yumon!"

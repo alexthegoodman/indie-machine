@@ -109,11 +109,11 @@ export default function Home() {
       <div className="mt-14 grid gap-5 xl:grid-cols-2">
         <section aria-label="Free AI" className="flex flex-wrap border border-accent/40 bg-panel/20">
           <div className="flex min-w-0 flex-[999_1_300px] flex-col gap-3 p-6">
-            <div className="text-[11px] tracking-[0.14em] text-accent">// FREE AI · RUNS IN YOUR BROWSER</div>
-            <h2 className="font-display text-2xl font-bold text-ink-100">Chat with Yumon, right on your device</h2>
+            <div className="text-[11px] tracking-[0.14em] text-accent">// FREE AI · NOTHING TO DOWNLOAD</div>
+            <h2 className="font-display text-2xl font-bold text-ink-100">Chat with Yumon, right in your browser</h2>
             <p className="font-display text-[15px] leading-relaxed text-ink-300">
-              A 21M-parameter model that runs on WebGPU in your browser. No account, no server. Your threads are
-              saved in your browser and nowhere else.
+              A 10M-parameter model on a plain CPU, ready the moment the page is. No account, no API key. Your threads
+              are saved in your browser, not on our server.
             </p>
             <div>
               <Link

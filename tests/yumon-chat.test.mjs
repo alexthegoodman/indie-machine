@@ -94,10 +94,13 @@ const flushEvents = (page) =>
     delete document.visibilityState;
   });
 
+/** Yumon is awake on first paint (it runs on the server); pointing at the chat warms the function. */
 async function wake(page) {
-  await chat(page).getByRole("button", { name: /WAKE YUMON/ }).click();
-  await waitFor(async () => /AWAKE/.test(await status(page).innerText()), "Yumon to wake", WAKE_MS);
+  await chat(page).hover();
+  await waitFor(async () => /AWAKE/.test(await status(page).innerText()), "Yumon to be awake", WAKE_MS);
 }
+
+const modelFiles = (context) => context.requests.filter((u) => /\.safetensors|\/yumon\/[^/]+-int[48]\//.test(u));
 
 /** Text of the newest Yumon bubble once it has a reply with its token meta line. */
 async function waitReply(page, count) {
@@ -137,7 +140,8 @@ await scenario("Wide screens show the chat left of the article and no right side
     return { chapters: !!col.querySelector("details summary"), upNext: !!col.querySelector('section[aria-label="Up next"]') };
   });
   assert.ok(inColumn.chapters && inColumn.upNext, `chapters + up next in the column: ${JSON.stringify(inColumn)}`);
-  assert.ok(!context.requests.some((u) => u.includes("/yumon/loop1-int4/")), "no model file requested before waking");
+  assert.deepEqual(modelFiles(context), [], "no model file requested");
+  assert.match(await status(page).innerText(), /AWAKE/, "awake without a click");
   await shot(page, "yumon-01-layout-desktop");
   await page.evaluate(() => document.querySelector('section[aria-label="Up next"]').scrollIntoView());
   await page.waitForTimeout(300);
@@ -146,21 +150,17 @@ await scenario("Wide screens show the chat left of the article and no right side
   await context.close();
 });
 
-await scenario("Waking Yumon and chatting records usage without message text", async () => {
+await scenario("Chatting with the server Yumon records usage without message text", async () => {
   const context = await newContext({ width: 1440, height: 900 });
   const page = await newPage(context);
   await page.goto(BASE_URL + POST);
   await chat(page).waitFor();
-  await shot(page, "yumon-03-asleep");
-  const t0 = Date.now();
+  await shot(page, "yumon-03-awake");
   await wake(page);
-  console.log(`    woke in ${Date.now() - t0} ms on ${await status(page).innerText()}`);
-  const weights = context.requests.filter((u) => u.endsWith("/model-int4.safetensors"));
-  console.log(`    weights from ${weights.join(", ")}`);
-  assert.equal(weights.length, 1, "weights fetched once");
+  const t0 = Date.now();
   await chat(page).getByRole("button", { name: "Hi Yumon!" }).click();
   const first = await waitReply(page, 1);
-  console.log(`    reply 1: ${JSON.stringify(first)}`);
+  console.log(`    reply 1 in ${Date.now() - t0} ms: ${JSON.stringify(first)}`);
   await chat(page).getByRole("textbox", { name: "Message Yumon" }).fill(TYPED);
   await chat(page).getByRole("button", { name: "SEND" }).click();
   const second = await waitReply(page, 2);
@@ -171,7 +171,9 @@ await scenario("Waking Yumon and chatting records usage without message text", a
   const load = yumonEvents(context, "yumon_load");
   assert.equal(load.length, 1);
   assert.equal(load[0].props.ok, true);
-  assert.equal(load[0].props.auto, false);
+  assert.equal(load[0].props.backend, "server");
+  assert.equal(context.requests.filter((u) => u.endsWith("/api/yumon/chat")).length, 2, "two chat requests");
+  assert.deepEqual(modelFiles(context), [], "no model file requested");
   assert.equal(load[0].p, POST);
   assert.deepEqual(msgs.map((m) => [m.props.ok, m.props.source, m.props.turn]), [[true, "suggestion", 1], [true, "input", 2]]);
   assert.equal(msgs[1].props.chars, TYPED.length);
@@ -212,16 +214,24 @@ await scenario("The model and conversation survive moving to the next post", asy
   await context.close();
 });
 
-await scenario("A browser that woke Yumon before loads it without a click", async () => {
+await scenario("Pointing at the chat warms the server once", async () => {
   const context = await newContext({ width: 1440, height: 900 });
-  await context.addInitScript(() => localStorage.setItem("im_yumon_auto", "1"));
   const page = await newPage(context);
   await page.goto(BASE_URL + POST);
-  await waitFor(async () => /AWAKE/.test(await status(page).innerText()), "Yumon to wake on its own", WAKE_MS);
+  await chat(page).waitFor();
+  await page.waitForTimeout(500);
+  const warmups = () => context.requests.filter((u) => u.endsWith("/api/yumon")).length;
+  assert.equal(warmups(), 0, "no warm-up before the reader points at the chat");
+  await chat(page).hover();
+  await page.mouse.move(1400, 450);
+  await chat(page).hover();
+  await waitFor(() => warmups() > 0, "the warm-up request");
   await flushEvents(page);
   const load = await waitFor(() => yumonEvents(context, "yumon_load")[0], "yumon_load");
   assert.equal(load.props.ok, true);
-  assert.equal(load.props.auto, true);
+  assert.equal(load.props.backend, "server");
+  console.log(`    warm-up took ${load.props.ms} ms`);
+  assert.equal(warmups(), 1, "one warm-up per tab");
   assert.deepEqual(page.errors, []);
   await context.close();
 });

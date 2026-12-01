@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { YumonMascot } from "@/components/mascot/YumonMascot";
-import { WEIGHTS_MB, wakeYumon, wantsAutoLoad, yumonStore, type YumonState } from "@/lib/yumon/session";
+import { wakeYumon, yumonStore, type YumonState } from "@/lib/yumon/session";
 import {
   DEFAULT_SETTINGS,
   SETTING_LIMITS,
@@ -42,7 +42,7 @@ const STATUS_TEXT: Record<YumonState["status"], string> = {
 const ABILITIES: { label: string; on: boolean }[] = [
   { label: "Chat", on: true },
   { label: "Remembers this thread", on: true },
-  { label: "Runs offline after loading", on: true },
+  { label: "Nothing to download", on: true },
   { label: "Tools and actions", on: false },
   { label: "Reads files and pages", on: false },
 ];
@@ -59,9 +59,9 @@ function ago(t: number, now: number) {
   return new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
-// /free-ai: Yumon (the Hyperfield port of the yumon-pet decoder) in the browser, with saved
-// threads. Threads, titles and settings stay in localStorage; nothing is downloaded until the
-// visitor wakes Yumon, or until a later visit from a browser that already did.
+// /free-ai: Yumon (the Hyperfield port of the yumon-pet decoder) with saved threads. Replies come
+// from the server Yumon (app/api/yumon); threads, titles and settings stay in localStorage. The
+// page warms the server on mount, so a cold function has the model loaded before the first message.
 export function YumonThreads() {
   const y = useSyncExternalStore(yumonStore.subscribe, yumonStore.get, yumonStore.get);
   const s = useSyncExternalStore(threadsStore.subscribe, threadsStore.get, serverThreads);
@@ -71,8 +71,8 @@ export function YumonThreads() {
 
   useEffect(() => hydrateThreads(), []);
   useEffect(() => {
-    if (y.status === "idle" && wantsAutoLoad()) void wakeYumon(true);
-  }, [y.status]);
+    void wakeYumon();
+  }, []);
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(id);
@@ -349,7 +349,6 @@ function ThreadView({
 
       <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 [scrollbar-width:thin]">
         {msgs.length === 0 && <EmptyThread y={y} />}
-        <WakeStatus y={y} />
         {msgs.map((m, i) => (
           <Bubble key={m.id} m={m} live={writing && i === msgs.length - 1} />
         ))}
@@ -394,7 +393,6 @@ function ThreadView({
             rows={2}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            onFocus={() => y.status === "idle" && void wakeYumon()}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
@@ -427,7 +425,7 @@ function ThreadView({
         <p className="mt-2 flex items-center gap-1.5 text-[10px] tracking-[0.08em] text-ink-500" aria-live="polite">
           <span className={`h-1.5 w-1.5 rounded-full ${dot}`} aria-hidden="true" />
           {otherWriting ? "YUMON IS WRITING IN ANOTHER THREAD" : writing ? "YUMON IS WRITING" : `YUMON IS ${STATUS_TEXT[y.status]}`}
-          <span className="ml-auto normal-case tracking-normal">Runs on your device. Nothing you type leaves this browser.</span>
+          <span className="ml-auto normal-case tracking-normal">Replies are written on our server; messages are not stored there.</span>
         </p>
       </form>
     </>
@@ -439,54 +437,13 @@ function EmptyThread({ y }: { y: YumonState }) {
     <div className="max-w-xl border border-accent/30 bg-accent/5 p-4">
       <div className="text-[10px] tracking-[0.14em] text-accent">YUMON</div>
       <p className="mt-1 font-display text-sm leading-relaxed text-ink-100">
-        Hi, I&apos;m Yumon. I&apos;m a tiny language model (21M parameters) running right here in your browser, not on a
+        Hi, I&apos;m Yumon. I&apos;m a tiny language model (10M parameters) running on a plain CPU on the Indie Machine
         server. I&apos;m still learning, so I say strange things. Start a thread with me anyway?
       </p>
-      {y.status === "idle" && (
-        <>
-          <p className="mt-3 font-display text-[13px] leading-relaxed text-ink-300">
-            Waking Yumon downloads {WEIGHTS_MB} MB of weights once. It runs on your GPU with WebGPU, or on the CPU if your
-            browser has no WebGPU.
-          </p>
-          <button
-            type="button"
-            onClick={() => void wakeYumon()}
-            className="mt-3 inline-flex h-11 cursor-pointer items-center bg-accent px-4 font-display text-xs font-semibold tracking-[0.08em] text-ink hover:bg-ink-100"
-          >
-            WAKE YUMON · {WEIGHTS_MB} MB
-          </button>
-        </>
-      )}
     </div>
   );
 }
 
-function WakeStatus({ y }: { y: YumonState }) {
-  if (y.status === "loading")
-    return (
-      <div className="max-w-xl border border-line/22 p-3.5" role="status">
-        <div className="flex justify-between text-[11px] tracking-[0.12em] text-ink-400">
-          <span>DOWNLOADING YUMON</span>
-          <span>{Math.round(y.progress * 100)}%</span>
-        </div>
-        <div className="mt-2 h-1 bg-line/12">
-          <div className="h-full bg-accent transition-[width]" style={{ width: `${Math.round(y.progress * 100)}%` }} />
-        </div>
-      </div>
-    );
-  if (y.status === "error")
-    return (
-      <div className="max-w-xl border border-red-400/50 p-3.5 text-[13px] text-ink-300" role="alert">
-        Yumon could not wake up: {y.error}
-        <button type="button" onClick={() => void wakeYumon()} className={`${btn} mt-3 flex`}>
-          TRY AGAIN
-        </button>
-      </div>
-    );
-  if (y.fellBack)
-    return <p className="text-[11px] leading-relaxed text-ink-500">No WebGPU adapter here, so Yumon runs on the CPU. Replies take a little longer.</p>;
-  return null;
-}
 
 function Bubble({ m, live }: { m: ThreadMessage; live: boolean }) {
   const you = m.who === "you";
@@ -554,17 +511,12 @@ function AgentPanel({ y, thread, dot, busy }: { y: YumonState; thread?: Thread; 
           </span>
         </div>
         <dl className="mt-3 divide-y divide-line/15 font-mono text-[11px]">
-          <Row k="CHECKPOINT" v="loop1 · int4" />
-          <Row k="PARAMETERS" v="21.1M" />
-          <Row k="WEIGHTS" v={`${WEIGHTS_MB} MB`} />
+          <Row k="CHECKPOINT" v="shinebird-maxfly · int8" />
+          <Row k="PARAMETERS" v="10.4M" />
+          <Row k="WEIGHTS" v="12.1 MB" />
           <Row k="CONTEXT" v={y.context ? `${y.context} tokens` : "-"} />
-          <Row k="RUNTIME" v="Hyperfield (WebGPU / CPU)" />
+          <Row k="RUNTIME" v="Hyperfield CPU (server)" />
         </dl>
-        {y.status === "idle" && (
-          <button type="button" onClick={() => void wakeYumon()} className={`${btn} mt-3 w-full justify-center border-accent/50 text-accent`}>
-            WAKE YUMON · {WEIGHTS_MB} MB
-          </button>
-        )}
       </div>
 
       <div>

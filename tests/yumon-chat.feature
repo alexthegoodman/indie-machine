@@ -1,6 +1,6 @@
 Feature: Chat with Yumon on post pages
-  Post pages put a chat with Yumon (the Hyperfield port of the yumon-pet decoder, int4,
-  running in the reader's browser) between the site navigation and the article: 30% chat,
+  Post pages put a chat with Yumon (the Hyperfield port of the yumon-pet decoder,
+  shinebird-maxfly int8, running on the server at /api/yumon) between the site navigation and the article: 30% chat,
   70% article on wide screens, a collapsed bar above the article on narrow ones. Chapters
   and Up next sit in the article column; there is no right-hand sidebar. Usage goes to
   /api/events as yumon_* events with counts and timings, never message text.
@@ -14,16 +14,17 @@ Feature: Chat with Yumon on post pages
     And nothing is rendered to the right of the article
     And the chapters and the up next list are inside the article column
     And no model file has been requested
+    And Yumon is awake without a click
 
-  Scenario: Waking Yumon and chatting records usage without message text
+  Scenario: Chatting with the server Yumon records usage without message text
     When I open a post at 1440x900
-    And I press WAKE YUMON
-    Then Yumon is awake within 90 seconds
+    Then Yumon is awake
     When I pick the "Hi Yumon!" suggestion
     Then Yumon replies
     When I type "what is your favorite food?" and press SEND
     Then Yumon replies again
-    And the events include a successful yumon_load and two yumon_message events
+    And the events include a successful yumon_load with backend "server" and two yumon_message events
+    And the page sent two /api/yumon/chat requests and requested no model file
     And no event carries the text I typed
 
   Scenario: The model and conversation survive moving to the next post
@@ -32,10 +33,11 @@ Feature: Chat with Yumon on post pages
     Then the chat still shows the earlier conversation
     And Yumon is still awake without a second yumon_load
 
-  Scenario: A browser that woke Yumon before loads it without a click
-    Given Yumon was woken in this browser on an earlier visit
+  Scenario: Pointing at the chat warms the server once
     When I open a post at 1440x900
-    Then Yumon wakes on its own and yumon_load says auto
+    Then no /api/yumon warm-up has been sent
+    When I point at the chat twice
+    Then exactly one /api/yumon warm-up is sent and yumon_load says backend "server"
 
   Scenario: Narrow screens collapse the chat above the article
     When I open a post at 390x844

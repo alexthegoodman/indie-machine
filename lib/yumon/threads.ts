@@ -1,11 +1,12 @@
 // Saved Yumon threads for /free-ai. Every thread lives in this browser's localStorage and nowhere
-// else; the model itself is the one lib/yumon/session.ts loads, shared with the post pages' chat.
+// else; replies come from the server Yumon (lib/yumon/remote.ts), which keeps nothing.
 //
 // Analytics get counts and timings only, never message or title text: yumon_message (with
 // source = input | suggestion | regenerate) and yumon_thread { action, threads }.
 import { track } from "@/lib/analytics/client";
 import type { Memory } from "./model";
-import { claimModel, releaseModel, wakeYumon } from "./session";
+import { reply } from "./remote";
+import { claimModel, releaseModel } from "./session";
 
 export type ThreadMessage = {
   id: string;
@@ -276,11 +277,6 @@ type Source = "input" | "suggestion" | "regenerate";
 
 /** Write Yumon's reply to `you` (already in the thread) using the messages before it as memory. */
 async function run(threadId: string, you: ThreadMessage, before: ThreadMessage[], source: Source) {
-  const l = await wakeYumon();
-  if (!l) {
-    patchThread(threadId, (t) => ({ messages: [...t.messages, { id: uid(), who: "error", text: "Yumon could not wake up.", at: Date.now() }] }));
-    return;
-  }
   if (!claimModel()) {
     patchThread(threadId, (t) => ({ messages: [...t.messages, { id: uid(), who: "error", text: "Yumon is busy with another chat. Try again in a moment.", at: Date.now() }] }));
     return;
@@ -294,8 +290,7 @@ async function run(threadId: string, you: ThreadMessage, before: ThreadMessage[]
   controller = new AbortController();
   const turn = memories.length + 1;
   try {
-    const { reply } = await import("./runtime");
-    const r = await reply(l.yumon, you.text, memories, (text) => patchMessage(threadId, bot.id, { text }, false), {
+    const r = await reply(you.text, memories, (text) => patchMessage(threadId, bot.id, { text }, false), {
       temperature: settings.temperature,
       topK: settings.topK,
       maxTokens: settings.maxTokens,
@@ -318,13 +313,13 @@ async function run(threadId: string, you: ThreadMessage, before: ThreadMessage[]
       tokens: r.tokens,
       msPerToken: Math.round(r.msPerToken * 10) / 10,
       memories: r.memories,
-      backend: l.backend,
+      backend: "server",
       stopped: r.stopped,
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     patchMessage(threadId, bot.id, { who: "error", text: `Could not reply: ${msg}` });
-    track("yumon_message", { ok: false, turn, source, chars: you.text.length, backend: l.backend, err: msg.slice(0, 120) });
+    track("yumon_message", { ok: false, turn, source, chars: you.text.length, backend: "server", err: msg.slice(0, 120) });
   } finally {
     controller = null;
     releaseModel();
