@@ -25,6 +25,9 @@ import { Marquee } from "@/components/experience/Marquee";
 import { ScrollFx } from "@/components/experience/ScrollFx";
 import { introScene, marqueeWords } from "@/lib/experience";
 import type { CSSProperties } from "react";
+import { STATIONS } from "@/components/studio/stations";
+import { track } from "@/lib/analytics/client";
+import { YumonStations } from "@/components/YumonStations";
 
 const QUEUE_LENGTH = 10;
 
@@ -128,11 +131,9 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
       {/* chat with Yumon (30%), then the article (70%); the chat collapses above the article below xl */}
       <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:gap-6">
-        <aside className="mt-5 w-full shrink-0 xl:sticky xl:top-[5.25rem] xl:h-[calc(100dvh-9.5rem)] xl:w-3/10">
-          <YumonChat />
-        </aside>
+        
 
-        <div className="@container min-w-0 flex-1 xl:w-7/10">
+        <div className="@container min-w-0 flex-1 xl:w-[75%]">
           <PostIntro
             title={post.title}
             item={item}
@@ -266,6 +267,12 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
             </div>
           </div>
         </div>
+
+        <aside className="mt-5 w-full shrink-0 xl:sticky xl:top-[5.25rem] xl:h-[calc(100dvh-9.5rem)] xl:w-[25%]">
+          {/* <YumonChat /> */}
+          <h2 className="text-2xl mb-4"><strong>Try Yumon</strong>, our Free AI:</h2>
+          <YumonStations />
+        </aside>
       </div>
     </div>
   );

@@ -151,7 +151,7 @@ export function identity(): { v: string; s: string; ctx: WireContext } {
 
 /** Queue an event for the current page (or `path`, for events about the page being left). */
 export function track(name: string, props?: Record<string, unknown>, path?: string) {
-  if (!analyticsEnabled()) return;
+  // if (!analyticsEnabled()) return;
   // Starts (or extends) the session now, so its source and landing page are this page's.
   currentSession(Date.now());
   queue.push({ n: name, p: (path ?? location.pathname).slice(0, 256), t: Date.now(), props: cleanProps(props) });

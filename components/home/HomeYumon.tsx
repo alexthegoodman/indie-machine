@@ -3,6 +3,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { wakeYumon } from "@/lib/yumon/session";
 import { hydrateThreads, newThread, sendInThread, serverThreads, stopReply, threadsStore, type ThreadMessage } from "@/lib/yumon/threads";
+import { STATIONS } from "../studio/stations";
+
+import "../studio/studio.css";
+import { track } from "@/lib/analytics/client";
 
 // The home page: most visitors arrive from our other domains for Yumon, not the blog, so the page is
 // one big question and nothing else. Conversations are ordinary /free-ai threads (lib/yumon/threads.ts),
@@ -124,13 +128,13 @@ export function HomeYumon() {
             <Creature mood={mood} />
             <label htmlFor="im-home-input" className="im-home-label">
               <span className="im-home-word" style={{ "--i": 0 } as React.CSSProperties}>
-                Say hi
+                Build freely,
               </span>{" "}
               <em className="im-home-word" style={{ "--i": 1 } as React.CSSProperties}>
-                or ask
+                
               </em>{" "}
               <em className="im-home-word" style={{ "--i": 2 } as React.CSSProperties}>
-                a question!
+                for free!
               </em>
             </label>
           </div>
@@ -223,6 +227,23 @@ export function HomeYumon() {
           </ul>
         )}
       </main>
+
+      <div className="m-8 lg:m-24 stations">
+          {STATIONS.map((s, i) => {
+            // const st = info?.specialists.find((x) => x.id === s.id);
+            return (
+              <button key={s.id} className="station" style={{ "--accent": s.accent } as React.CSSProperties} onClick={() => {
+                track("station_selected", { name: s.name });
+                window.open('https://getfreeai.online', '_blank', 'noopener,noreferrer');
+              }}>
+                <span className="station-num">{String(i + 1).padStart(2, "0")}</span>
+                <span className="station-name">{s.name}</span>
+                <span className="station-does">{s.does}</span>
+                <span className="station-out">{s.output}</span>
+              </button>
+            );
+          })}
+        </div>
 
       <footer className="im-home-foot">
         Yumon is a tiny AI, still learning, so it says strange things. Your messages are not stored on our server.
