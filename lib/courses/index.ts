@@ -1,8 +1,9 @@
 import type { Course, Lesson } from "./types";
 import { nGrammerCourse } from "./n-grammer";
 import { engramCourse } from "./engram";
+import { dcaCourse } from "./deep-cross-attention";
 
-export const COURSES: Course[] = [nGrammerCourse, engramCourse];
+export const COURSES: Course[] = [nGrammerCourse, engramCourse, dcaCourse];
 
 export const KIND_LABEL: Record<Lesson["kind"], string> = { concept: "CONCEPT", math: "MATH", code: "CODE" };
 
