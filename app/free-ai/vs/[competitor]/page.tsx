@@ -77,7 +77,7 @@ export default async function ComparisonPage({ params }: Props) {
             href={GETFREEAI_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 border border-yellow-300 bg-yellow-300/10 px-5 py-3 font-semibold text-accent hover:bg-yellow-600 hover:text-ink"
+            className="inline-flex items-center gap-2 border border-yellow-300 bg-yellow-300/10 px-5 py-3 font-semibold text-yellow-500! hover:bg-yellow-600 hover:text-ink!"
           >
             TRY GETFREEAI.ONLINE FREE -&gt;
           </a>
