@@ -3,6 +3,7 @@ import { getAllPosts, getAllSeries } from "@/lib/posts";
 import { SITE_URL } from "@/lib/site";
 import { COURSES } from "@/lib/courses";
 import { LINK_TOPICS, getAllLinks } from "@/lib/links";
+import { COMPARISONS } from "@/lib/getfreeai-comparisons";
 import { ALL_STATIONS } from "@/lib/studio-stations";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -16,6 +17,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/free-ai/game-logic`, changeFrequency: "weekly", priority: 0.7 },
     ...ALL_STATIONS.map((item) => ({
       url: `${SITE_URL}/free-ai/${item.meta.slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.75,
+    })),
+    ...COMPARISONS.map((c) => ({
+      url: `${SITE_URL}/free-ai/vs/${c.slug}`,
       changeFrequency: "weekly" as const,
       priority: 0.75,
     })),

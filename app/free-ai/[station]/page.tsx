@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SectionDivider } from "@/components/SectionDivider";
+import { getComparisonsForStation } from "@/lib/getfreeai-comparisons";
 import { ALL_STATIONS, GETFREEAI_URL, getStationBySlug } from "@/lib/studio-stations";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 
@@ -46,6 +47,7 @@ export default async function StationPage({ params }: Props) {
   if (!item) notFound();
 
   const { station, meta, index, promptExample, apiRequestBody } = item;
+  const comparisons = getComparisonsForStation(station.id);
   const num = String(index + 1).padStart(2, "0");
 
   const jsonLd = {
@@ -121,6 +123,15 @@ export default async function StationPage({ params }: Props) {
               {meta.internalLink.label} -&gt;
             </Link>
           )}
+          {comparisons.map((c) => (
+            <Link
+              key={c.slug}
+              href={`/free-ai/vs/${c.slug}`}
+              className="inline-flex items-center gap-2 border border-line/30 px-4 py-3 text-ink-200 hover:border-line/60 hover:text-ink-100"
+            >
+              getfreeai vs {c.competitor} -&gt;
+            </Link>
+          ))}
           <Link
             href="/free-ai"
             className="inline-flex items-center gap-2 border border-line/20 px-4 py-3 text-ink-400 hover:border-line/50 hover:text-ink-200"

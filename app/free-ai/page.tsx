@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SectionDivider } from "@/components/SectionDivider";
 import { YumonThreads } from "@/components/free-ai/YumonThreads";
+import { COMPARISONS } from "@/lib/getfreeai-comparisons";
 import { ALL_STATIONS, GETFREEAI_URL } from "@/lib/studio-stations";
 import { SITE_NAME } from "@/lib/site";
 
@@ -152,6 +153,18 @@ export default function FreeAiPage() {
               </Link>
             );
           })}
+        </div>
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-400">Compare:</span>
+          {COMPARISONS.map((c) => (
+            <Link
+              key={c.slug}
+              href={`/free-ai/vs/${c.slug}`}
+              className="border border-line/25 px-3 py-1.5 font-mono text-xs text-ink-300 hover:border-accent hover:text-accent"
+            >
+              vs {c.competitor}
+            </Link>
+          ))}
         </div>
       </div>
 

@@ -4,6 +4,7 @@ import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import { seriesDescription } from "@/lib/series";
 import { COURSES } from "@/lib/courses";
 import { getAllLinks } from "@/lib/links";
+import { COMPARISONS } from "@/lib/getfreeai-comparisons";
 import { ALL_STATIONS } from "@/lib/studio-stations";
 
 export function GET() {
@@ -37,6 +38,10 @@ export function GET() {
     (s) => `- [${s.station.name} — ${s.meta.headline}](${absoluteUrl(`/free-ai/${s.meta.slug}`)}): ${s.station.does}. ${s.station.output}.`,
   ).join("\n");
 
+  const comparisons = COMPARISONS.map(
+    (c) => `- [${c.headline}](${absoluteUrl(`/free-ai/vs/${c.slug}`)}): ${c.tagline}.`,
+  ).join("\n");
+
   const body = `# ${SITE_NAME}
 
 > ${SITE_DESCRIPTION}
@@ -66,6 +71,10 @@ ${courses}
 ## Free AI Stations (getfreeai.online)
 
 ${stations}
+
+## Comparisons (getfreeai.online)
+
+${comparisons}
 
 ## Trending links
 
