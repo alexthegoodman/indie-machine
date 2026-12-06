@@ -3,6 +3,7 @@ import { getAllPosts, getAllSeries } from "@/lib/posts";
 import { SITE_URL } from "@/lib/site";
 import { COURSES } from "@/lib/courses";
 import { LINK_TOPICS, getAllLinks } from "@/lib/links";
+import { ALL_STATIONS } from "@/lib/studio-stations";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getAllPosts();
@@ -13,6 +14,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/free-ai`, changeFrequency: "weekly", priority: 0.95 },
     { url: `${SITE_URL}/free-ai/gherkin`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/free-ai/game-logic`, changeFrequency: "weekly", priority: 0.7 },
+    ...ALL_STATIONS.map((item) => ({
+      url: `${SITE_URL}/free-ai/${item.meta.slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.75,
+    })),
     { url: `${SITE_URL}/products`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/dev`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/announcements`, changeFrequency: "daily", priority: 0.8 },

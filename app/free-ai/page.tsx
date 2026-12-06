@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SectionDivider } from "@/components/SectionDivider";
 import { YumonThreads } from "@/components/free-ai/YumonThreads";
+import { ALL_STATIONS, GETFREEAI_URL } from "@/lib/studio-stations";
 import { SITE_NAME } from "@/lib/site";
 
 const HYPERFIELD_REPO_URL = "https://github.com/alexthegoodman/hyperfield";
@@ -104,6 +105,54 @@ export default function FreeAiPage() {
           </span>
           <span className="text-xs font-semibold text-accent group-hover:underline">PLAY IT -&gt;</span>
         </Link>
+      </div>
+
+      <SectionDivider label="12 SPECIALIST STATIONS" />
+
+      <div className="px-6 pb-12 lg:px-8">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <p className="max-w-2xl text-xs leading-relaxed text-ink-300">
+            Twelve fine-tuned Yumon models on{" "}
+            <a
+              href={GETFREEAI_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent hover:underline"
+            >
+              getfreeai.online
+            </a>
+            , each dedicated to one job: 3D assets, game rules, wireframes, REST specs, extraction, and more.
+          </p>
+          <a
+            href={GETFREEAI_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs font-semibold text-accent hover:underline"
+          >
+            OPEN GETFREEAI.ONLINE -&gt;
+          </a>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {ALL_STATIONS.map((item) => {
+            const num = String(item.index + 1).padStart(2, "0");
+            return (
+              <Link
+                key={item.station.id}
+                href={`/free-ai/${item.meta.slug}`}
+                className="group block border border-line/25 bg-panel/15 p-4 hover:border-line/60 hover:bg-panel/30"
+              >
+                <div className="flex items-center justify-between font-mono text-[11px]">
+                  <span style={{ color: item.station.accent }}>{num}</span>
+                  <span className="text-ink-400">{item.meta.category}</span>
+                </div>
+                <div className="mt-1.5 font-display text-lg font-bold text-ink-100 group-hover:text-accent">
+                  {item.station.name}
+                </div>
+                <div className="mt-1 text-xs text-ink-400">{item.station.does}</div>
+              </Link>
+            );
+          })}
+        </div>
       </div>
 
       <SectionDivider label="HOW IT WORKS" />
