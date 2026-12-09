@@ -1,0 +1,145 @@
+---
+title: "Mesha Review: Local-First Procedural 3D Studio and CLI for Developers and AI Coding Agents"
+date: 2026-12-09
+kind: product
+series: Mesha
+repo_link: https://github.com/alexthegoodman/mesha-vite
+scores:
+  usability: 9
+  accessibility: 8
+  security: 10
+  performance: 10
+  setup_time: 10
+product:
+  name: "Mesha"
+  url: "https://mesha.indie-machine.com"
+  tagline: "Local-first procedural 3D model studio and deterministic GLB exporter for games, web apps, and AI coding agents."
+  category: "developer-tools"
+  tags: [ai-agents, coding-agents, developer-tools, cli, 3d-generation, procedural-generation, glb, threejs, claude-code, codex, cursor, open-source]
+  license: "MIT"
+  pricing: "free"
+  platforms: [web, cli, macos, windows, linux]
+image: "/images/mesha/mesha-studio-1.png"
+---
+
+If you build 3D web apps, Three.js scenes, or indie games—especially alongside AI coding agents like Claude Code, OpenAI Codex CLI, or Cursor—asset generation is almost always where momentum stalls.
+
+You have three bad options:
+1. **Static asset packs:** You download `.glb` files from three different marketplaces, then burn an afternoon fixing mismatched scales, inconsistent up-axes (`Z`-up vs. `Y`-up), ungrounded pivots, and clashing palettes.
+2. **Cloud text-to-3D APIs:** Every prop costs generation credits and queue latency. Worse, the output is non-deterministic merged triangle soup—ask for a slightly wider desk or one extra floor on a building and you get a completely different mesh with broken proportions.
+3. **Asking an LLM to write raw geometry:** Prompting a coding agent to hand-write Three.js vertex buffers or `.obj` meshes burns thousands of output tokens per prop and still produces floating table legs, inverted normals, and z-fighting panels.
+
+[**Mesha**](https://mesha.indie-machine.com) solves this by replacing probabilistic mesh generation with **deterministic, parameterized procedural geometry** that runs 100% locally in your browser or terminal. You can explore and tweak models visually in the live [**Mesha Studio**](https://mesha.indie-machine.com) web UI, or drive the exact same generator library headlessly with [**`mesha-cli`**](https://www.npmjs.com/package/mesha-cli) (`npx mesha-cli`) and the open-source [**`mesha-vite`**](https://github.com/alexthegoodman/mesha-vite) workspace.
+
+Every asset exports as a clean, MIT-licensed `.glb` in milliseconds—with zero API keys, zero credit meters, and zero cloud round-trips.
+
+![Mesha Studio web workspace showing the Office Chair generator, scene library, lighting presets, and live parameter controls](/images/mesha/mesha-studio-1.png)
+
+## Scorecard
+
+| Concern | Score | Rationale |
+|---|---|---|
+| **Usability** | **9 / 10** | Dual-mode ergonomics: [Mesha Studio](https://mesha.indie-machine.com) gives instant live sliders, lighting presets, parameter locks, and one-click `.glb` export in the browser, while `npx mesha-cli` exposes `--json`, `--vary`, `--range`, and `--config` for scripts and agents. |
+| **Accessibility** | **8 / 10** | Runs in any modern browser with zero install, and the CLI outputs clean structured JSON (`--json`) with explicit bounds, triangle counts, and rule-check diagnostics. |
+| **Security** | **10 / 10** | 100% local execution under the MIT license. No accounts, no telemetry-gated exports, no API keys, and no source or scene data sent to external servers. |
+| **Performance** | **10 / 10** | Sub-50ms local mesh generation on CPU. Typical props export in `7–25 ms` (e.g., `19,196` triangles for an Office Chair in `23 ms`), and multi-asset manifests export dozens of `.glb` files in under a second. |
+| **Setup Time** | **10 / 10** | Zero-install web studio at [mesha.indie-machine.com](https://mesha.indie-machine.com), and zero-install CLI via `npx mesha-cli list` on Node.js 22+. |
+
+## Inside Mesha Studio (`mesha.indie-machine.com`)
+
+For level designers, technical artists, and developers who want immediate visual feedback before automating exports, [**Mesha Studio**](https://mesha.indie-machine.com) wraps the generator catalog in a clean browser workspace:
+
+- **Unified Library & Multi-Object Scenes:** The left **Library** panel organizes generators across categories (*Furniture*, *People*, *Architecture*, *Nature*, *Street*, *Transport*, *Household*) alongside full multi-object **Scenes** like *The Road to the Dome* (25 scene controls) or *Neon Sector 7*. You can inspect individual props (*Office Chair*, *Bed*, *Human* with 64 controls, *Combat Armor*, *Warden Garb*) or build entire level blocks in one view.
+- **Live Parametric Controls & Locks:** The right **Properties** panel exposes every dimension, count, material finish, and wear slider in real time—complete with live triangle counts and generation timings (e.g., `19,196 triangles · 23 ms` for *Office Chair*). Each parameter has an individual lock toggle so you can hit **Variation** (`Amount 0.0–1.0`) to randomize silhouettes while keeping seat height, footprint, or material palette fixed.
+- **Six Lighting Environments:** Switch between *Studio*, *Daylight*, *Warm evening*, *Gallery night*, *Ashen dusk*, and *Toxic haze* right from the top bar to sanity-check PBR roughness, metallic trim, and emissive `glow.*` materials under realistic lighting before downloading.
+- **One-Click GLB Export:** Hit **Export GLB** to download a ready-to-load `.glb` file grounded at `y = 0` with `Y`-up orientation and named sub-meshes.
+
+## Why AI Coding Agents Work Better with `mesha-cli`
+
+The real leverage for software and game teams is pairing Mesha with AI coding agents (Claude Code, Codex CLI, Cursor, or custom tool-calling pipelines). Instead of asking an LLM to hallucinate 3,000 tokens of Three.js geometry code, you give it [`mesha-cli`](https://www.npmjs.com/package/mesha-cli) as a deterministic tool.
+
+```mermaid
+flowchart LR
+    AGENT["AI Coding Agent<br/>(Claude Code / Codex / Cursor)"] -->|"1. npx mesha-cli list --json"| CATALOG["Object & Preset Catalog"]
+    AGENT -->|"2. npx mesha-cli inspect <id> --json"| SCHEMA["Typed Schema<br/>(bounds, enums, rules)"]
+    SCHEMA -->|"3. ~100-token JSON manifest"| CONFIG["mesha.json (--config)"]
+    CONFIG -->|"4. npx mesha-cli export --strict --json"| ENGINE["Local Procedural Engine<br/>(Bounds & Rule Validator)"]
+    ENGINE -->|"Sub-50ms deterministic build"| GLB["Clean .glb Assets<br/>(Y-up, y=0, named sub-parts)"]
+```
+
+### 1. Schema Discovery Without Context Bloat
+An agent doesn't need to read generator source code. Running `inspect --json` returns the exact parameter names, numeric min/max bounds, enum choices, named presets, and structural validation rules:
+
+```bash
+npx mesha-cli list --json
+npx mesha-cli inspect architecture.rust_dome --json
+```
+
+Even a fast, lightweight local model can read that concise JSON schema and pick valid overrides without guessing APIs.
+
+### 2. Built-In Guardrails (`--dry-run`, `--skip-invalid`, `--strict`)
+Probabilistic agents occasionally propose out-of-bounds combinations (for instance, a doorway wider than the wall segment). `mesha-cli` ships three flags specifically for automated loops:
+- **`--dry-run`**: Validates parameters, expands `--vary` and `--range` sweeps, and runs geometry rules without writing files.
+- **`--skip-invalid`**: Silently skips invalid combinations during large parameter sweeps instead of emitting broken meshes.
+- **`--strict`**: Exits with a non-zero status and machine-readable diagnostics in `--json` if any rule is violated, giving the agent an immediate self-correction signal.
+
+Because `--json` returns `{ exported, skipped, failed, items: [...] }` including exact `bounds.min` / `bounds.max` bounding boxes and triangle counts, an agent can verify that a building or prop fits a level's lot footprint before writing scene placement code.
+
+## Real-World Meter Scale & Clean Sub-Parts
+
+One of the quietest time-sinks in 3D development is scale drift: a tree pack exported in centimeters, a vehicle exported in inches, and furniture exported in arbitrary Blender units.
+
+Every Mesha generator shares a single real-world **meter-scale coordinate system** (`Y`-up, grounded at `y = 0`). Whether you export a multi-story lattice **windmill** tower, a rigged **sailboat** with keel and rudder, or an **office desk** with monitor and keyboard, they drop into the same Three.js, Godot, or Unity scene at accurate relative proportions—no manual `scale.set(0.01, ...)` guesswork required.
+
+![Windmill tower, sailboat, and office desk exported from Mesha side-by-side at true real-world meter scale](/images/mesha/windmill-and-sailboat.png)
+
+Equally important for interactive apps: Mesha exports **clean, named sub-meshes** rather than a single merged triangle soup. Doors, chair wheels, windmill blades, sails, and drawers stay addressable in your scene graph so you can animate, raycast, or swap materials at runtime.
+
+## Scaling from Single Props to 240-Object Scenes
+
+Once you need an entire biome or city block, `mesha-cli` scales via three mechanisms:
+
+1. **Seeded Variation with Palette Locking (`--vary` + `--lock`):**
+   Generate `N` distinct props from one command while locking `group:materials` so every variation shares a cohesive color palette:
+   ```bash
+   npx mesha-cli export nature.palm --preset "Windswept" --vary 6 --amount 0.45 --seed 7 --lock group:materials --out ./assets/palms --json
+   ```
+2. **Cartesian Parameter Sweeps (`--range`):**
+   Generate modular architectural or furniture kits across exact dimensions (`min..max:step`, `min..max#count`, or comma-separated enums):
+   ```bash
+   npx mesha-cli export furniture.table --range width=0.8..1.6:0.4 --range legStyle=tapered,turned --out ./assets/tables --json
+   ```
+3. **Batch JSON Manifests (`--config`):**
+   Describe an entire level's asset kit in one ~150-token JSON file and export every `.glb` in a single pass.
+
+Combined, those primitives power full urban and biome scenes—like **Neon Sector 7 — Cyberpunk**, a dense `38m × 38m` city block assembled from **240 placed objects** using **91 GLB variations across 27 archetypes** (buildings, tram plaza, shipping containers, neon vending machines, utility poles, and hovering gunship), complete with camera presets, rain, and neon bloom controls.
+
+![Neon Sector 7 Cyberpunk scene built with Mesha CLI showing 240 objects and 91 GLB variations across a 38m by 38m urban block](/images/mesha/cyberpunk-scene-1.png)
+
+## Build a `mesha-cli` Command
+
+You can test flag combinations interactively below before running them in your terminal or adding them to an agent script:
+
+<MeshaCommandBuilder />
+
+## How Mesha Compares
+
+| Approach | Cost & Limits | Determinism | Sub-Mesh Structure | Scale & Axis Consistency |
+|---|---|---|---|---|
+| **Mesha (Studio + `mesha-cli`)** | Free, MIT, 100% local | Seeded & config-reproducible | Named, animatable parts | Unified meters, `Y`-up, `y = 0` |
+| **Cloud Text-to-3D APIs** | Per-generation credits & queue wait | Non-deterministic | Usually merged mesh | Varies per prompt |
+| **Raw LLM Three.js Code** | High token burn + debug retries | Fragile across edits | Manual code | Prone to floating/clipping |
+| **Static Asset Packs** | Fixed variants; license strings | Static | Varies by author | Often mismatched across packs |
+
+## Drop-In Recipe for Claude Code, Codex, or Cursor
+
+If you want your coding agent to stop writing brittle Three.js box-primitives or burning credits on cloud 3D APIs, add a short instruction block to your project's `AGENTS.md` or `CLAUDE.md`:
+
+```markdown
+## 3D Assets
+- Never hand-author complex Three.js geometry or fetch external placeholder models.
+- Use `npx mesha-cli list --json` and `npx mesha-cli inspect <id> --json` to discover procedural generators.
+- Export `.glb` assets into `public/models/` using `npx mesha-cli export --config ./mesha.json --strict --json`, locking `group:materials` for cohesive kits.
+```
+
+Try the live workspace at [**mesha.indie-machine.com**](https://mesha.indie-machine.com), install or run the CLI from [**npm (`mesha-cli`)**](https://www.npmjs.com/package/mesha-cli), or inspect the full source and Vite studio in [**`alexthegoodman/mesha-vite`**](https://github.com/alexthegoodman/mesha-vite).
