@@ -6,7 +6,7 @@ export function ScoreMeter({ value, className = "" }: { value: number; className
       {Array.from({ length: 10 }, (_, i) => (
         <span
           key={i}
-          className={`h-2 flex-1 ${i < filled ? (value >= 8 ? "bg-accent" : "bg-ink-400") : "border border-line/20"}`}
+          className={`h-1.5 flex-1 rounded-full ${i < filled ? (value >= 8 ? "bg-accent" : "bg-ink-400") : "bg-line/10"}`}
         />
       ))}
     </div>

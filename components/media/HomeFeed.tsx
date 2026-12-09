@@ -31,8 +31,10 @@ export function Chip({ active, onClick, children }: { active: boolean; onClick: 
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`h-9 shrink-0 cursor-pointer border px-3.5 text-xs tracking-[0.04em] whitespace-nowrap transition-colors ${
-        active ? "border-ink-100 bg-ink-100 text-ink" : "border-line/28 text-ink-300 hover:border-accent/60 hover:text-ink-100"
+      className={`h-9 shrink-0 cursor-pointer rounded-full border px-4 text-xs font-medium tracking-[0.02em] whitespace-nowrap transition-colors ${
+        active
+          ? "border-ink-100 bg-ink-100 text-panel"
+          : "border-line/12 bg-panel text-ink-300 hover:border-accent/50 hover:text-ink-100"
       }`}
     >
       {children}
@@ -75,16 +77,16 @@ export function HomeFeed({ items }: { items: MediaItem[] }) {
           </Chip>
         ))}
       </ChipBar>
-      <div className="mt-2 text-[11px] tracking-[0.12em] text-ink-500" aria-live="polite">
+      <div className="mt-3 font-mono text-[11px] tracking-[0.1em] text-ink-400" aria-live="polite">
         {filtered.length} POSTS
       </div>
-      <MediaGrid items={filtered.slice(0, shown)} className="mt-4" />
+      <MediaGrid items={filtered.slice(0, shown)} className="mt-5" />
       {shown < filtered.length && (
-        <div className="mt-8 flex justify-center">
+        <div className="mt-10 flex justify-center">
           <button
             type="button"
             onClick={() => setShown((s) => s + PAGE)}
-            className="h-11 cursor-pointer border border-line/32 px-6 text-xs tracking-[0.12em] text-ink-100 hover:border-accent hover:bg-accent/10"
+            className="h-11 cursor-pointer rounded-full border border-line/15 bg-panel px-7 text-xs font-semibold tracking-[0.08em] text-ink-100 shadow-xs transition-colors hover:border-accent hover:text-accent"
           >
             SHOW MORE ({filtered.length - shown})
           </button>
@@ -122,8 +124,8 @@ export function ContinueShelf() {
           const pct = library.progress[item.slug] ?? 0;
           const left = Math.max(1, Math.round((item.minutes * (100 - pct)) / 100));
           return (
-            <article key={item.slug} className="group relative flex w-[340px] shrink-0 gap-3 border border-line/22 p-2.5 hover:bg-panel/55">
-              <Thumb item={item} progress={pct} size="sm" className="w-36 shrink-0" />
+            <article key={item.slug} className="group relative flex w-[340px] shrink-0 gap-3 rounded-2xl border border-line/10 bg-panel p-3 shadow-xs transition-all hover:border-accent/40 hover:shadow-md">
+              <Thumb item={item} progress={pct} size="sm" className="w-36 shrink-0 rounded-lg" />
               <div className="flex min-w-0 flex-col gap-1.5">
                 <Link
                   href={`/posts/${item.slug}`}

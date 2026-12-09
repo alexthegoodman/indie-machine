@@ -16,7 +16,7 @@ export const PALETTES: Palette[] = [
   { name: "magenta", accent: "#ff6fb5", second: "#ffc857", deep: "#2a0c22" },
   { name: "violet", accent: "#a99bff", second: "#4fd8ff", deep: "#170f3a" },
   { name: "coral", accent: "#ff8a65", second: "#ffd166", deep: "#2b120c" },
-  { name: "mint", accent: "#5cffc8", second: "#a99bff", deep: "#082621" },
+  { name: "mint", accent: "#53e2b3", second: "#a99bff", deep: "#082621" },
 ];
 
 // Palettes each kind of post draws from (indices into PALETTES).

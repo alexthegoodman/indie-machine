@@ -84,7 +84,7 @@ function Pre({ children, ...props }: ComponentProps<"pre">) {
   }
 
   return (
-    <div className="mt-6 overflow-x-auto border border-line/25">
+    <div className="mt-6 overflow-x-auto rounded-xl border border-line/12 shadow-xs">
       <pre {...props} className="p-4 text-[13px] leading-relaxed">
         {children}
       </pre>
@@ -94,7 +94,7 @@ function Pre({ children, ...props }: ComponentProps<"pre">) {
 
 function Img({ src, alt }: ComponentProps<"img">) {
   return (
-    <figure className="exp-figure my-10 border border-line/25 p-3">
+    <figure className="exp-figure my-10 overflow-hidden rounded-2xl border border-line/10 bg-panel p-3 shadow-xs">
       {/* post images are static assets from /public, plain <img> keeps this simple */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt={alt ?? ""} loading="lazy" className="block w-full" />

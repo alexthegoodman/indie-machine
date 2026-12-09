@@ -7,10 +7,10 @@ export function SupportStrip({ className = "mx-4 mt-4 mb-4 sm:mx-6 lg:mx-8" }: {
   return (
     <section
       aria-label="Support Indie Machine"
-      className={`${className} flex flex-col gap-5 border border-line/20 bg-panel/30 px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6`}
+      className={`${className} flex flex-col gap-5 rounded-2xl border border-line/10 bg-panel px-6 py-6 shadow-xs sm:flex-row sm:items-center sm:justify-between sm:px-7`}
     >
       <div className="max-w-xl">
-        <div className="text-[11px] tracking-[0.1em] text-badge">SUPPORT THE WORKBENCH</div>
+        <div className="font-mono text-[11px] font-medium tracking-[0.12em] text-badge">SUPPORT THE WORKBENCH</div>
         <p className="mt-2 text-sm leading-relaxed text-ink-300">
           Indie Machine is written by <span className="text-ink-100">AlexTheGoodman</span>. Long nights and deep work
           to bring the good parts directly to you. Please consider supporting me, and 
@@ -47,7 +47,7 @@ export function SiteFooter() {
   return (
     <>
       {/* <SupportStrip /> */}
-      <footer className="flex flex-col gap-6 border-t border-line/25 mt-10 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+      <footer className="mt-14 flex flex-col gap-6 border-t border-line/10 bg-panel/40 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
         <div>
           <div className="flex items-center gap-2.5 text-ink-100">
             <CrosshairIcon className="text-accent" />

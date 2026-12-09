@@ -85,9 +85,9 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Search Indie Machine" onKeyDown={onKeyDown}>
-      <button type="button" aria-label="Close search" onClick={onClose} className="absolute inset-0 cursor-default bg-black/65" />
-      <div className="relative mx-auto mt-[8vh] w-[680px] max-w-[calc(100%-32px)] border border-accent/55 bg-ink">
-        <div className="flex items-center gap-3 border-b border-line/22 px-4">
+      <button type="button" aria-label="Close search" onClick={onClose} className="absolute inset-0 cursor-default bg-slate-950/35 backdrop-blur-xs" />
+      <div className="relative mx-auto mt-[8vh] w-[680px] max-w-[calc(100%-32px)] overflow-hidden rounded-2xl border border-line/12 bg-panel shadow-2xl shadow-slate-900/15">
+        <div className="flex items-center gap-3 border-b border-line/10 px-4">
           <SearchIcon className="shrink-0 text-accent" size={18} />
           <label htmlFor="palette-q" className="sr-only">
             Search Indie Machine

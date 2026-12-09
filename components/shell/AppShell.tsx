@@ -61,21 +61,25 @@ function Rail({
 }) {
   const item = (active: boolean) =>
     compact
-      ? `flex flex-col items-center gap-1.5 px-1 py-3.5 text-[10px] tracking-[0.02em] ${
-          active ? "text-accent" : "text-ink-400 hover:bg-line/6 hover:text-ink-100"
+      ? `flex flex-col items-center gap-1.5 rounded-xl mx-1.5 px-1 py-3 text-[10px] tracking-[0.02em] transition-colors ${
+          active ? "bg-accent/10 text-accent font-medium" : "text-ink-400! hover:bg-line/5 hover:text-ink-100!"
         }`
-      : `flex min-h-11 items-center gap-3.5 border-l-2 px-3.5 text-[13px] ${
+      : `flex min-h-10 items-center gap-3 rounded-xl mx-2.5 px-3 text-[13.5px] transition-colors ${
           active
-            ? "border-accent bg-accent/10 text-accent"
-            : "border-transparent text-ink-400 hover:bg-line/6 hover:text-ink-100"
+            ? "bg-accent/10 font-medium text-accent"
+            : "text-ink-300! hover:bg-line/5 hover:text-ink-100!"
         }`;
 
   return (
-    <nav aria-label="Main navigation" className="flex flex-col gap-0.5 py-3">
-      <Link href={"/games"} className="h-auto bg-yellow-500 w-[90%] mx-auto flex flex-row justify-center align-center text-black! py-2 mb-4
-                                        before:ease relative h-12 w-40 overflow-hidden border border-yellow-500 bg-yellow-500 text-white shadow-2xl transition-all before:absolute before:right-0 before:top-0 before:h-12 before:w-6 before:translate-x-12 before:rotate-6 before:bg-white before:opacity-10 before:duration-700 shadow-transparent hover:shadow-yellow-300 hover:before:-translate-x-40">
-        <GamepadIcon className="mr-2" />
-        <span className={compact ? "text-center" : ""}>{compact ? "Play" : "Play Games"}</span>
+    <nav aria-label="Main navigation" className="flex flex-col gap-1 py-3.5">
+      <Link
+        href="/games"
+        className={`mx-2.5 mb-3 flex h-10 items-center justify-center gap-2 rounded-xl bg-ink-100 px-3 text-[13px] font-semibold text-panel! shadow-sm transition-all hover:bg-accent hover:text-white! ${
+          compact ? "mx-1.5 px-1 text-[11px]" : ""
+        }`}
+      >
+        <GamepadIcon />
+        <span>{compact ? "Play" : "Play Games"}</span>
       </Link>
 
       {PRIMARY.map(({ href, label, short, Icon }) => {
@@ -88,8 +92,8 @@ function Rail({
         );
       })}
 
-      <div className={compact ? "my-2 mx-3 h-px bg-line/14" : "my-3 mx-2 h-px bg-line/14"} />
-      {!compact && <div className="px-3.5 pb-1.5 text-[10px] tracking-[0.16em] text-ink-500">YOUR LIBRARY</div>}
+      <div className={compact ? "my-2 mx-3 h-px bg-line/10" : "my-3 mx-3.5 h-px bg-line/10"} />
+      {!compact && <div className="px-4 pb-1.5 font-mono text-[10px] tracking-[0.14em] text-ink-500">YOUR LIBRARY</div>}
       <Link
         href="/library"
         className={item(isActive(pathname, "/library"))}
@@ -108,14 +112,14 @@ function Rail({
 
       {!compact && series.length > 0 && (
         <>
-          <div className="my-3 mx-2 h-px bg-line/14" />
-          <div className="px-3.5 pb-1.5 text-[10px] tracking-[0.16em] text-ink-500">SERIES</div>
+          <div className="my-3 mx-3.5 h-px bg-line/10" />
+          <div className="px-4 pb-1.5 font-mono text-[10px] tracking-[0.14em] text-ink-500">SERIES</div>
           {series.map((name) => {
             const href = `/series/${encodeURIComponent(name)}`;
             const active = isActive(pathname, href);
             return (
               <Link key={name} href={href} className={item(active)} aria-current={active ? "page" : undefined}>
-                <span className="flex h-5 w-5 items-center justify-center border border-accent/40 font-display text-[11px] font-bold text-accent">
+                <span className="flex h-5 w-5 items-center justify-center rounded-md border border-accent/30 bg-accent/8 font-display text-[11px] font-bold text-accent">
                   {name[0]}
                 </span>
                 <span className="truncate">{name}</span>
@@ -227,32 +231,32 @@ export function AppShell({
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-40 h-16 border-b border-dashed border-line/22 bg-ink/94 backdrop-blur-sm">
+      <header className="sticky top-0 z-40 h-16 border-b border-line/10 bg-panel/85 backdrop-blur-md">
         <div className="flex h-full items-center gap-2 px-2 sm:gap-4 sm:px-4">
           <button
             type="button"
             onClick={toggleMenu}
             aria-label="Toggle navigation"
             aria-expanded={drawer}
-            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-ink-300 hover:bg-accent/10 hover:text-ink-100"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink-300 transition-colors hover:bg-line/5 hover:text-ink-100"
           >
             <MenuIcon />
           </button>
           <Link href="/" className="flex shrink-0 items-center gap-2.5 py-2 text-ink-100!">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icon.png" alt="" className="w-4" />
-            <span className="text-[13px] font-medium tracking-[0.12em]">INDIE&nbsp;/&nbsp;MACHINE</span>
+            <span className="text-[13px] font-semibold tracking-[0.1em]">INDIE&nbsp;/&nbsp;MACHINE</span>
           </Link>
 
           <div className="flex min-w-0 flex-1 justify-center px-2">
             <button
               type="button"
               onClick={openSearch}
-              className="hidden h-11 w-full max-w-[520px] cursor-pointer items-center gap-3 border border-line/28 bg-ink px-3.5 text-left text-ink-500 hover:border-accent/60 md:flex"
+              className="hidden h-10 w-full max-w-[520px] cursor-pointer items-center gap-3 rounded-full border border-line/12 bg-ink/80 px-4 text-left text-ink-400 transition-colors hover:border-accent/50 hover:bg-panel md:flex"
             >
               <SearchIcon size={16} />
-              <span className="flex-1 truncate font-display text-[15px]">Search reviews, dev posts, games...</span>
-              <kbd className="border border-line/22 px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] text-ink-400">
+              <span className="flex-1 truncate font-display text-[14px]">Search reviews, dev posts, games...</span>
+              <kbd className="rounded-md border border-line/12 bg-panel px-1.5 py-0.5 font-mono text-[10px] tracking-[0.06em] text-ink-400">
                 CTRL K
               </kbd>
             </button>
@@ -262,20 +266,20 @@ export function AppShell({
             type="button"
             onClick={openSearch}
             aria-label="Search"
-            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-ink-300 hover:bg-accent/10 md:hidden"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink-300 hover:bg-line/5 md:hidden"
           >
             <SearchIcon />
           </button>
           <a
             href="/rss.xml"
             aria-label="RSS feed"
-            className="hidden h-11 w-11 shrink-0 items-center justify-center text-ink-300! hover:bg-accent/10 sm:flex"
+            className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl text-ink-300! hover:bg-line/5 hover:text-ink-100! sm:flex"
           >
             <RssIcon size={18} />
           </a>
           <Link
             href="/promote"
-            className="hidden shrink-0 border border-accent/50 px-3.5 py-3 text-[11px] tracking-[0.14em] hover:bg-accent/10 sm:block"
+            className="hidden shrink-0 rounded-full border border-line/15 bg-panel px-4 py-2 text-[11px] font-semibold tracking-[0.08em] text-ink-100! transition-colors hover:border-accent hover:text-accent! sm:block"
           >
             ADVERTISE
           </Link>
@@ -284,7 +288,7 @@ export function AppShell({
 
       <div className="relative z-10 flex">
         <aside
-          className={`sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 overflow-y-auto border-r border-dashed border-line/18 [scrollbar-width:thin] lg:block ${
+          className={`sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 overflow-y-auto border-r border-line/10 bg-panel/60 [scrollbar-width:thin] lg:block ${
             compact ? "w-[76px]" : "w-60"
           }`}
         >
@@ -304,19 +308,19 @@ export function AppShell({
             type="button"
             aria-label="Close navigation"
             onClick={() => setDrawer(false)}
-            className="absolute inset-0 cursor-default bg-black/60"
+            className="absolute inset-0 cursor-default bg-slate-950/35 backdrop-blur-xs"
           />
-          <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto border-r border-line/22 bg-ink">
-            <div className="flex h-16 items-center gap-3 border-b border-dashed border-line/22 px-4">
+          <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto border-r border-line/12 bg-panel shadow-2xl">
+            <div className="flex h-16 items-center gap-3 border-b border-line/10 px-4">
               <button
                 type="button"
                 onClick={() => setDrawer(false)}
                 aria-label="Close navigation"
-                className="flex h-11 w-11 cursor-pointer items-center justify-center text-ink-300"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-ink-300 hover:bg-line/5"
               >
                 <MenuIcon />
               </button>
-              <span className="text-[13px] font-medium tracking-[0.12em] text-ink-100">INDIE&nbsp;/&nbsp;MACHINE</span>
+              <span className="text-[13px] font-semibold tracking-[0.1em] text-ink-100">INDIE&nbsp;/&nbsp;MACHINE</span>
             </div>
             <Rail pathname={pathname} compact={false} series={series} savedCount={library.saved.length} />
           </div>
@@ -327,7 +331,7 @@ export function AppShell({
 
       <div className="pointer-events-none fixed right-4 bottom-4 left-4 z-40 flex flex-col items-end gap-3 sm:left-auto">
         {toastMsg && (
-          <div role="status" className="pointer-events-auto bg-ink-100 px-4 py-3 text-[13px] font-medium text-ink">
+          <div role="status" className="pointer-events-auto rounded-xl bg-ink-100 px-4 py-3 text-[13px] font-medium text-panel shadow-lg">
             {toastMsg}
           </div>
         )}

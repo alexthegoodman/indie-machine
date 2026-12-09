@@ -161,21 +161,21 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
             )}
 
             {/* channel + actions */}
-            <div className="mt-4 flex flex-wrap items-center gap-3 border-b border-dashed border-line/22 pb-4">
+            <div className="mt-5 flex flex-wrap items-center gap-3 border-b border-line/12 pb-5">
               <div className="mr-auto flex min-w-0 items-center gap-3">
                 <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center border font-display font-bold ${
-                    isGame ? "border-badge/60 text-badge" : "border-accent/50 text-accent"
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border font-display font-bold ${
+                    isGame ? "border-badge/40 bg-badge/8 text-badge" : "border-accent/35 bg-accent/8 text-accent"
                   }`}
                   aria-hidden="true"
                 >
                   {channel.label[0]}
                 </span>
                 <span className="flex min-w-0 flex-col gap-0.5">
-                  <Link href={channel.href} className="truncate text-[13px] text-ink-100! hover:text-accent!">
+                  <Link href={channel.href} className="truncate text-[13px] font-medium text-ink-100! hover:text-accent!">
                     {channel.label}
                   </Link>
-                  <span className="text-[11px] text-ink-500">
+                  <span className="text-[11px] text-ink-400">
                     <time dateTime={post.date}>{shortDate(post.date)}</time> · {item.minutes} min read
                   </span>
                 </span>
@@ -187,7 +187,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
                   target="_blank"
                   rel="noreferrer"
                   title={repo.label}
-                  className="inline-flex h-11 items-center gap-2 border border-line/28 px-3.5 text-xs tracking-[0.08em] text-ink-100! hover:border-accent hover:bg-accent/10"
+                  className="inline-flex h-10 items-center gap-2 rounded-full border border-line/15 bg-panel px-4 text-xs font-medium tracking-[0.06em] text-ink-100! transition-colors hover:border-accent hover:text-accent!"
                 >
                   <CodeIcon size={16} /> SOURCE
                 </a>
@@ -197,7 +197,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
                   href={post.product.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-11 items-center gap-2 bg-accent px-4 font-display text-xs font-semibold tracking-[0.08em] text-ink! hover:bg-ink-100"
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-accent px-5 font-display text-xs font-semibold tracking-[0.04em] text-white! transition-colors hover:bg-ink-100"
                 >
                   VISIT {post.product.name.toUpperCase()} <ExternalIcon size={14} />
                 </a>
@@ -206,7 +206,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
             {/* description box */}
             {(post.product?.tagline || post.crate_versions || post.sponsored || post.series) && (
-              <div className="mt-4 border border-line/16 bg-panel/45 px-4 py-3.5">
+              <div className="mt-5 rounded-2xl border border-line/10 bg-panel px-5 py-4 shadow-xs">
                 <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-400">
                   {post.series && (
                     <Link href={`/series/${encodeURIComponent(post.series)}`} className="text-ink-300!">

@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  /* --color-ink: #0b1f3a; */
-  --color-ink: #0a0a0a;
-  --color-panel: #0f2847;
-  --color-accent: #4fd8ff;
-  --color-ink-100: #f3f8fc;
-  --color-ink-300: #b9d2e6;
-  --color-ink-400: #93b3d1;
-  --color-ink-500: #6f93b8;
-  --color-line: #dbeafe;
-  --color-badge: #ffc857;
+  --color-ink: #f8f9fb;
+  --color-panel: #ffffff;
+  /* --color-accent: #0284c7; */
+  --color-accent: #e93a3a;
+  --color-ink-100: #0f172a;
+  --color-ink-300: #334155;
+  --color-ink-400: #64748b;
+  --color-ink-500: #94a3b8;
+  --color-line: #0f172a;
+  --color-badge: #d97706;
 }
 
 @theme inline {
@@ -29,7 +29,7 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
@@ -47,28 +47,31 @@ a:hover {
 
 ::selection {
   background: var(--color-accent);
-  color: var(--color-ink);
+  color: #ffffff;
 }
 
 code {
   font-family: var(--font-mono);
-  background: var(--color-panel);
-  border: 1px solid rgba(219, 234, 254, 0.18);
+  background: rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  color: var(--color-ink-100);
   padding: 0.15em 0.4em;
-  font-size: 0.9em;
-  border-radius: 2px;
+  font-size: 0.88em;
+  border-radius: 5px;
 }
 
 pre code {
   background: transparent;
   border: none;
+  color: #e2e8f0;
   padding: 0;
   border-radius: 0;
   font-size: 1em;
 }
 
 pre {
-  background: var(--color-panel) !important;
+  background: #0f172a !important;
+  color: #e2e8f0;
 }
 
 /* App shell */
@@ -78,16 +81,17 @@ pre {
   outline-offset: 2px;
 }
 
-/* Blueprint fill for posts without a cover image. */
+/* Subtle studio grid for posts without a cover image. */
 .thumb-grid {
+  background-color: #f1f5f9;
   background-image:
-    repeating-linear-gradient(0deg, rgba(219, 234, 254, 0.07) 0px, rgba(219, 234, 254, 0.07) 1px, transparent 1px, transparent 20px),
-    repeating-linear-gradient(90deg, rgba(219, 234, 254, 0.07) 0px, rgba(219, 234, 254, 0.07) 1px, transparent 1px, transparent 20px);
+    repeating-linear-gradient(0deg, rgba(15, 23, 42, 0.05) 0px, rgba(15, 23, 42, 0.05) 1px, transparent 1px, transparent 20px),
+    repeating-linear-gradient(90deg, rgba(15, 23, 42, 0.05) 0px, rgba(15, 23, 42, 0.05) 1px, transparent 1px, transparent 20px);
 }
 
 .shelf {
   scrollbar-width: thin;
-  scrollbar-color: rgba(219, 234, 254, 0.2) transparent;
+  scrollbar-color: rgba(15, 23, 42, 0.18) transparent;
   scroll-snap-type: x proximity;
 }
 .shelf > * {

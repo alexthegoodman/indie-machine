@@ -49,8 +49,8 @@ function Chip({ launch, fresh }: { launch: LaunchView; fresh: boolean }) {
       rel="noopener nofollow ugc"
       title={launch.tagline ? `${launch.title} - ${launch.tagline}` : launch.title}
       data-launch={launch.host}
-      className={`flex h-11 max-w-[240px] shrink-0 snap-start items-center gap-2.5 border px-2.5 text-left hover:border-accent/60 hover:bg-accent/6 ${
-        fresh ? "border-accent bg-accent/10" : "border-line/16"
+      className={`flex h-10 max-w-[240px] shrink-0 snap-start items-center gap-2.5 rounded-xl border bg-panel px-2.5 text-left transition-colors hover:border-accent/50 ${
+        fresh ? "border-accent bg-accent/8" : "border-line/10"
       }`}
     >
       <Icon launch={launch} />
@@ -112,14 +112,14 @@ function LaunchForm({ onLaunched, onCancel }: { onLaunched: (l: LaunchView) => v
         onChange={(e) => setUrl(e.target.value)}
         placeholder="https://your-product.com"
         disabled={busy}
-        className="h-11 min-w-0 flex-1 basis-56 border border-line/28 bg-ink px-3 font-display text-[14px] text-ink-100 placeholder:text-ink-500 focus:border-accent/70 focus:outline-none disabled:opacity-60"
+        className="h-10 min-w-0 flex-1 basis-56 rounded-xl border border-line/15 bg-panel px-3.5 font-display text-[14px] text-ink-100 placeholder:text-ink-500 focus:border-accent focus:outline-none disabled:opacity-60"
       />
       {/* Honeypot: hidden from people and screen readers, filled in by form bots. */}
       <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <button
         type="submit"
         disabled={busy}
-        className="h-11 shrink-0 cursor-pointer bg-accent px-4 text-[11px] font-semibold tracking-[0.14em] text-ink hover:bg-ink-100 disabled:cursor-wait disabled:opacity-70"
+        className="h-10 shrink-0 cursor-pointer rounded-xl bg-accent px-4 text-[11px] font-semibold tracking-[0.1em] text-white transition-colors hover:bg-ink-100 disabled:cursor-wait disabled:opacity-70"
       >
         {busy ? "FETCHING..." : "LAUNCH"}
       </button>

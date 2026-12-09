@@ -1,5 +1,6 @@
 /* Yumon Studio: ink-black desk, oversized display type, one accent per station. */
-:root {
+.studio,
+.stations {
   color-scheme: dark;
   --ink: #0b0b0c;
   --ink-2: #131315;
@@ -21,13 +22,14 @@
   color: var(--paper);
   -webkit-font-smoothing: antialiased;
 }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--ink); }
-button, input, select, textarea { font: inherit; color: inherit; }
-a { color: inherit; }
-::selection { background: var(--hot); color: var(--ink); }
+.studio *,
+.stations * { box-sizing: border-box; }
+.studio button, .studio input, .studio select, .studio textarea { font: inherit; color: inherit; }
+.studio a, .stations a { color: inherit; }
+.studio ::selection, .stations ::selection { background: var(--hot); color: var(--ink); }
 
 .studio { min-height: 100vh; overflow-x: hidden; }
+.stations { border-radius: 1rem; overflow: hidden; }
 
 /* ---- top bar ---- */
 .bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 24px; padding: 14px 32px; background: rgba(11, 11, 12, 0.82); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }

@@ -17,7 +17,7 @@ export function Thumb({
 }) {
   const label = (item.kind === "product" ? "Product Review" : item.series ?? "Dev Log").toUpperCase();
   return (
-    <div className={`relative aspect-video overflow-hidden border border-line/22 bg-panel ${className}`}>
+    <div className={`relative aspect-video overflow-hidden rounded-xl border border-line/10 bg-panel ${className}`}>
       {item.image ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -32,7 +32,7 @@ export function Thumb({
         </div>
       ) : (
         <div className="thumb-grid flex h-full flex-col justify-between p-4 text-left">
-          <span className="text-[10px] tracking-[0.16em] text-accent">// {label}</span>
+          <span className="font-mono text-[10px] font-medium tracking-[0.14em] text-accent">{label}</span>
           <span
             className={`line-clamp-3 font-display leading-tight font-bold text-ink-100 ${
               size === "lg" ? "text-2xl md:text-4xl" : "text-lg"
@@ -44,7 +44,7 @@ export function Thumb({
       )}
       {children}
       {progress !== undefined && progress > 0 && (
-        <span className="absolute inset-x-0 bottom-0 h-[3px] bg-ink/70">
+        <span className="absolute inset-x-0 bottom-0 h-[3px] bg-line/15">
           <span className="block h-full bg-accent" style={{ width: `${progress}%` }} />
         </span>
       )}

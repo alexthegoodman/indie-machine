@@ -63,7 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${spaceGrotesk.variable} ${plexMono.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
-      <body className="relative min-h-full bg-ink font-mono text-ink-300">
+      <body className="relative min-h-full bg-ink font-display text-ink-300">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
