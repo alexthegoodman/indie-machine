@@ -250,7 +250,7 @@ export function HomeYumon() {
         </div>
 
       <footer className="im-home-foot">
-        Yumon is a tiny AI, still learning, so it says strange things. Your messages are not stored on our server.
+        Yumon is a tiny AI, still learning, so it says strange things. Your messages are not stored on our server. <Link className="text-black!" href="/dev">Read Dev Log</Link>
       </footer>
     </div>
   );
