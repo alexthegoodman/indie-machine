@@ -1,0 +1,128 @@
+---
+title: "Creating a Tropical Island Game with Free 3D Models from Mesha CLI"
+date: 2026-12-09
+kind: dev
+series: Mesha
+repo_link: https://github.com/alexthegoodman/mesha-vite
+image: "/images/mesha/tropical-palms-trio.png"
+---
+
+Populating a tropical island level usually means hunting down a palm tree pack, a separate rock pack, a wooden camp kit, and an ancient ruin set—then spending an afternoon fixing mismatched scales, different up-axes, and clashing color palettes.
+
+Using [`mesha-cli`](https://www.npmjs.com/package/mesha-cli), you can export a cohesive tropical island kit from the terminal in seconds. Every asset shares the same meter-scale coordinate system (`Y`-up, grounded at `y = 0`), and `--lock group:materials` keeps your island's palette unified across dozens of seeded variations.
+
+![Three windswept coconut palms exported with --vary 3 and --lock group:materials](/images/mesha/tropical-palms-trio.png)
+
+## 1. Export a Grove of Palms Without Palette Drift
+
+The most important flag for biome kits is `--lock group:materials`. It lets `mesha-cli` vary height, trunk curvature, frond count, arch angle, and coconut count across seeds while keeping `bark.palm` and `leaf.palm` locked:
+
+```bash
+npx mesha-cli export nature.palm \
+  --preset "Windswept" \
+  --vary 3 \
+  --amount 0.4 \
+  --seed 7 \
+  --lock group:materials \
+  --out ./assets/tropical-palms \
+  --json
+```
+
+Running this locally on Node 24 exported all three palms in `358 ms` total wall time (`21.6 ms`, `14.7 ms`, and `7.5 ms` per model). The resulting trees ranged from `5.73 m` to `10.85 m` tall with `27,096` to `30,920` triangles each (`~1.0–1.1 MB` per `.glb`), and `0` rule violations.
+
+Want taller resort-style palms for inland ridges? Swap the preset to `"Royal palm"` or `"Coconut palm"`, or override `--param nutFinish=fruit.coconut` for ripe brown coconuts instead of green ones.
+
+## 2. Layer Jungle Canopy, Ferns, Reeds, and Wildflowers
+
+A beach with only palm trees looks empty. You can re-skin Mesha's `nature.tree` (`"English oak"`) into a spreading jungle canopy tree by overriding `crownShape`, `leafFinish`, `barkFinish`, and `gnarl`, then pair it with `nature.shrub`, `nature.grass`, and `nature.flowers` all sharing `leaf.tropical`:
+
+```bash
+npx mesha-cli export nature.tree \
+  --preset "English oak" \
+  --param crownShape=spreading \
+  --param leafFinish=leaf.tropical \
+  --param barkFinish=bark.palm \
+  --param gnarl=0.55 \
+  --out ./assets/jungle_tree.glb
+
+npx mesha-cli export nature.shrub --preset "Azalea in bloom" --param leafFinish=leaf.tropical --out ./assets/tropical_shrub.glb
+npx mesha-cli export nature.grass --preset "Reeds" --param grassFinish=leaf.tropical --out ./assets/reeds.glb
+npx mesha-cli export nature.flowers --preset "Poppies" --param leafFinish=leaf.tropical --out ./assets/flowers.glb
+```
+
+In our local export:
+- `nature.tree` (re-skinned): `49.4 ms`, `133,024` triangles (`5.20 MB`) — great as a hero canopy tree.
+- `nature.shrub` (`"Azalea in bloom"`): `74.8 ms`, `112,015` triangles (`4.80 MB`).
+- `nature.grass` (`"Reeds"`): `13.5 ms`, `8,192` triangles (`338 KB`) — light enough to scatter along lagoons.
+- `nature.flowers` (`"Poppies"`): `9.1 ms`, `8,120` triangles (`292 KB`).
+
+![Spreading jungle tree, tropical shrub, reeds, and flowers exported by mesha-cli](/images/mesha/tropical-flora-pack.png)
+
+For low-lying ground cover and shoreline boulders, add `nature.fern` (`"Tree fern"`) and `nature.rock` (`"Boulder"` with `stone=stone.moss` or `stone.granite`):
+
+```bash
+npx mesha-cli export nature.fern --preset "Tree fern" --out ./assets/fern.glb --json
+npx mesha-cli export nature.rock --preset "Boulder" --param stone=stone.moss --vary 5 --seed 33 --out ./assets/boulders --json
+```
+
+![Tree fern and boulder exported from mesha-cli](/images/mesha/tropical-props.png)
+
+## 3. Build a Survivor Camp or Beach Outpost
+
+Once the coastline has foliage, players need landmarks and interactive props. Combine `architecture.hab_lodge` (`60.9 ms`, `75,816` triangles, `2.86 MB`) with `household.crate` (`6.8–13.7 ms`, `132–14,636` triangles depending on seed) and `street.barrel` (`11.3 ms`, `864` triangles, `39 KB`) for a ready-to-play beach camp or supply drop:
+
+```bash
+npx mesha-cli export architecture.hab_lodge --out ./assets/camp_lodge.glb --json
+npx mesha-cli export household.crate --vary 4 --seed 4 --out ./assets/crates --json
+npx mesha-cli export street.barrel --vary 3 --seed 15 --out ./assets/barrels --json
+```
+
+![Beach camp lodge, wooden crate, and barrel exported by mesha-cli](/images/mesha/tropical-island-camp.png)
+
+## 4. Drop in an Ancient Landmark: The River Shrine
+
+Every island map benefits from a distinct point of interest on the horizon. `architecture.river_shrine` with the `"Shrine of the river"` preset combines moss-covered stone, verdigris metal trim, golden glow accents, and a `broken` parameter you can dial up for deeper ruins:
+
+```bash
+npx mesha-cli export architecture.river_shrine \
+  --preset "Shrine of the river" \
+  --param broken=0.15 \
+  --out ./assets/river_shrine.glb \
+  --json
+```
+
+![River shrine landmark exported by mesha-cli](/images/mesha/river-shrine.png)
+
+## 5. Customize Your Own Island Export
+
+Use the command builder below to test different objects, variation counts, and seeds:
+
+<MeshaCommandBuilder />
+
+## 6. Put the Whole Island Kit in One `batch.json`
+
+Once you are happy with your seeds and presets, save the entire island asset pipeline in a single `island-kit.json` manifest so teammates—or a CI build script—can regenerate every `.glb` in one pass:
+
+```json
+{
+  "outDir": "./public/models/island",
+  "jobs": [
+    { "id": "nature.palm", "preset": "Windswept", "vary": 6, "amount": 0.4, "seed": 7, "lock": ["group:materials"] },
+    { "id": "nature.palm", "preset": "Royal palm", "vary": 4, "amount": 0.35, "seed": 19, "lock": ["group:materials"] },
+    { "id": "nature.tree", "preset": "English oak", "seed": 3, "params": { "crownShape": "spreading", "leafFinish": "leaf.tropical", "barkFinish": "bark.palm", "gnarl": 0.55 } },
+    { "id": "nature.fern", "preset": "Tree fern", "vary": 4, "seed": 21, "lock": ["group:materials"] },
+    { "id": "nature.grass", "preset": "Reeds", "vary": 4, "seed": 11, "params": { "grassFinish": "leaf.tropical" } },
+    { "id": "nature.rock", "preset": "Boulder", "vary": 5, "seed": 33, "params": { "stone": "stone.moss" } },
+    { "id": "architecture.hab_lodge", "seed": 1 },
+    { "id": "household.crate", "vary": 4, "seed": 4 },
+    { "id": "street.barrel", "vary": 3, "seed": 15 },
+    { "id": "architecture.river_shrine", "preset": "Shrine of the river", "seed": 1, "params": { "broken": 0.15 } }
+  ]
+}
+```
+
+```bash
+npx mesha-cli export --config ./island-kit.json --strict --json
+```
+
+If you want to dial in custom proportions or preview terrain lighting interactively before locking in your manifest, open [`mesha-vite`](https://github.com/alexthegoodman/mesha-vite) in your browser, tweak the parameters visually, and copy the resulting preset values back into `island-kit.json`.

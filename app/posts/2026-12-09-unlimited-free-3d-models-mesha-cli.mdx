@@ -1,0 +1,170 @@
+---
+title: "How to Get Unlimited Free 3D Models Without AI Credits (Mesha CLI)"
+date: 2026-12-09
+kind: dev
+series: Mesha
+repo_link: https://github.com/alexthegoodman/mesha-vite
+image: "/images/mesha/village-houses.png"
+---
+
+Most developers looking for free 3D models hit the same three walls: static asset packs where every tree or chair looks identical, restrictive attribution licenses, or cloud AI 3D generators that meter every generation behind a credit balance. You spend an afternoon downloading `.glb` files from three different artists, and then spend another afternoon fixing mismatched scales, incompatible coordinate axes, and clashing palettes.
+
+[`mesha-cli`](https://www.npmjs.com/package/mesha-cli) (MIT license, Node.js 22+) takes a different approach. It is a local procedural 3D model and scene exporter that writes standard `.glb` files directly from the command line, with deterministic seeds, rule-checked geometry, and zero token or credit limits. If you prefer a browser UI with live sliders and material previews on top of the exact same library, [`mesha-vite`](https://github.com/alexthegoodman/mesha-vite) wraps the generator engine in a local Vite workspace.
+
+![Three architectural house presets exported by mesha-cli](/images/mesha/village-houses.png)
+
+## Why Procedural Beats Static Packs and Cloud Credits
+
+Static asset packs give you one chair, one palm tree, or one ruined wall. If you place ten copies in a scene, players immediately spot the repetition. Cloud text-to-3D tools solve the variety problem, but they introduce latency, cost per mesh, and non-deterministic output—ask for a slightly wider table and you get a completely different mesh with merged geometry you cannot easily edit.
+
+Procedural generation sits in the middle:
+
+- **Zero marginal cost**: Generate 10 or 10,000 props on your own CPU in seconds without an API key or subscription.
+- **Deterministic seeds**: Passing `--seed 10` produces the exact same `.glb` today, next month, and on a teammate's machine.
+- **Exact parametric control**: Set `width`, `height`, `storeys`, `fronds`, or `broken` decay directly, or sweep ranges to build modular kits.
+- **Clean sub-parts**: Doors, legs, shelves, glass panes, and canopies are separate named meshes instead of a single merged triangle soup.
+- **MIT licensed**: Everything you export belongs in commercial games, web apps, and client work with no attribution strings attached.
+
+![Four seeded chair variations exported by mesha-cli](/images/mesha/chairs-vary-4.png)
+
+## Zero-Install Quick Start
+
+You do not need to clone a repo or install Blender to test it. Run directly with `npx`:
+
+```bash
+npx mesha-cli list
+```
+
+You can filter by category or search by keyword, and pass `--json` whenever you want machine-readable output for scripts:
+
+```bash
+npx mesha-cli list --category Furniture --json
+npx mesha-cli inspect furniture.table --json
+```
+
+`mesha inspect <id>` prints every parameter, its valid min/max range or enum choices, every named preset, and the structural rules the generator enforces.
+
+## Generating Endless Variations with `--vary`
+
+To export a batch of distinct props in one command, pass `--vary <N>` and a starting `--seed`:
+
+```bash
+npx mesha-cli export furniture.chair --vary 4 --amount 0.6 --seed 10 --out ./chairs --json
+```
+
+In a local run on Node 24, exporting four distinct chairs took under 10 ms per model (the fourth seed, `furniture.chair_s13_3.glb`, came in at `9.58 ms`, `39,088` triangles, `1.19 MB`, `0` rule violations). `--amount` (0 to 1, default `0.7`) controls how aggressively parameters drift from the baseline across seeds.
+
+When you are building a biome or interior room and want varied silhouettes without clashing colors, lock the material group:
+
+```bash
+npx mesha-cli export furniture.chair \
+  --vary 8 \
+  --amount 0.65 \
+  --seed 10 \
+  --lock group:materials \
+  --out ./dining-set
+```
+
+You can also lock any individual parameter (`--lock seatHeight`) so every variation still fits under the same table.
+
+<MeshaCommandBuilder />
+
+## Parameter Sweeps for Modular Kits (`--range`)
+
+Random variation is ideal for organic props. For level design kits, modular furniture, or architectural blocks, you usually want exact dimensions. `--range` computes a Cartesian product across parameter specs (`min..max:step`, `min..max#count`, or comma-separated values):
+
+```bash
+npx mesha-cli export furniture.table \
+  --range width=0.8..1.6:0.4 \
+  --range legStyle=tapered,turned \
+  --out ./tables \
+  --json
+```
+
+That single command exported all 6 combinations (`0.8 m`, `1.2 m`, `1.6 m` × `tapered`, `turned`) in a few milliseconds each (`2.35 ms` to `16.98 ms` per table; `5,420` triangles for tapered legs, `26,428` triangles for turned legs).
+
+![Six table variations from a Cartesian range sweep](/images/mesha/table-range-sweep.png)
+
+You can customize batch filenames with `--name` using `{id}`, `{index}`, `{seed}`, and `{preset}` tokens so your engine's asset loader can parse dimensions or variants straight from the filename.
+
+## Presets Across Genres: Inspiration for Your Next Project
+
+Mesha's library spans residential architecture, street furniture, cyberpunk kiosks, wasteland ruins, vehicles, and natural biomes. Here are a few high-leverage starting points you can export right away.
+
+### Cyberpunk & Neon Interiors
+
+`street.arcade_cabinet` and `street.vending_machine` ship with built-in emissive `glow.*` and tinted glass presets:
+
+```bash
+npx mesha-cli export street.arcade_cabinet --preset "Retro 80s upright" --out ./arcade_retro.glb --json
+npx mesha-cli export street.arcade_cabinet --preset "Cyberpunk terminal" --out ./arcade_cyber.glb --json
+npx mesha-cli export street.arcade_cabinet --preset "Japanese candy cab" --out ./arcade_candy.glb --json
+```
+
+All three arcade cabinets exported in `~25 ms` each (`35,748` triangles, `1.19 MB`). Pair them with `street.vending_machine --preset "Cyberpunk neon"` (`24.1 ms`, `61,472` triangles, `2.03 MB`) and `nature.crystal_cluster` (`crystalFinish=glow.cyan` or `glow.violet`) to block out an entire neon alley in under a minute.
+
+![Three arcade cabinet presets exported by mesha-cli](/images/mesha/arcade-retro-cyber.png)
+
+![Cyberpunk neon vending machine exported by mesha-cli](/images/mesha/cyberpunk-vending.png)
+
+### Residential Villages & Town Blocks
+
+`architecture.house` includes six distinct architectural presets (`Brick colonial`, `Craftsman bungalow`, `Modern flat roof`, `Georgian manor`, `White farmhouse`, `Stone cottage`). In our local run:
+
+- `Brick colonial`: `61.9 ms`, `158,916` triangles, `6.63 MB`
+- `Craftsman bungalow`: `45.9 ms`, `90,272` triangles, `3.50 MB`
+- `Stone cottage`: `45.4 ms`, `81,224` triangles, `3.31 MB`
+
+For urban skylines or background silhouettes, `architecture.city_block` (`"Concrete block"`) drops down to `7,120` triangles (`531 KB`, `17.9 ms`), making it cheap enough to instance across an entire district.
+
+![Concrete city block exported by mesha-cli](/images/mesha/city-block.png)
+
+### Sci-Fi & Hard-Surface Vehicles
+
+Need a dropship or patrol craft for a prototype? `transport.gunship` exported in `14.6 ms` at `10,484` triangles (`399 KB`)—lightweight enough for WebGL and mobile targets without any manual decimation.
+
+![Sci-fi gunship exported by mesha-cli](/images/mesha/gunship.png)
+
+## Embedding Full PBR Textures (`--pbr` & `--material`)
+
+By default, `mesha export` bakes each part's `MaterialPreset` into a compact 4×4 color texture inside the `.glb`. That keeps files small and self-contained for prototyping and stylized games.
+
+When you want full PBR texture sets (`basecolor.png`, `normal.png`, `roughness.png`, `metallic.png`, `height.png`), point Mesha at a `./materials` folder:
+
+```bash
+# List available material sets
+npx mesha-cli list --materials
+
+# Auto-apply matching PBR maps
+npx mesha-cli export architecture.city_block --preset "Concrete block" --pbr --out ./tower.glb
+
+# Override specific regions (or "*" for all parts)
+npx mesha-cli export furniture.table --material top=wood-walnut --material legs=brushed-metal --out ./table.glb
+
+# Omit height maps for smaller web downloads
+npx mesha-cli export architecture.city_block --preset "Concrete block" --pbr --no-height --out ./tower-web.glb
+```
+
+Unmapped presets like glass, emissive `glow.*`, and `paint.*` automatically fall back to flat PBR factors so you never get broken textures on mixed-material props.
+
+## Putting It All in Version Control
+
+Instead of committing hundreds of megabytes of binary `.glb` files to Git, commit a `batch.json` manifest and generate assets during your build step:
+
+```json
+{
+  "outDir": "./public/models",
+  "pbr": false,
+  "jobs": [
+    { "id": "furniture.chair", "vary": 4, "seed": 10, "lock": ["group:materials"] },
+    { "id": "street.arcade_cabinet", "preset": "Cyberpunk terminal", "seed": 3 },
+    { "id": "architecture.city_block", "preset": "Concrete block", "vary": 6, "seed": 20 }
+  ]
+}
+```
+
+```bash
+npx mesha-cli export --config ./batch.json --strict --json
+```
+
+With `--strict`, any rule violation aborts with a non-zero exit code, giving you a deterministic, zero-cost 3D asset pipeline that runs anywhere Node 22+ is installed.

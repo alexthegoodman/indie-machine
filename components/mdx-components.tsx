@@ -1,6 +1,7 @@
 import { Children, isValidElement, type ComponentProps, type CSSProperties } from "react";
 import type { MDXComponents } from "mdx/types";
 import { MermaidBlock } from "./MermaidBlock";
+import { MeshaCommandBuilder } from "./mesha/MeshaCommandBuilder";
 import { fnv1a, rng } from "@/lib/experience";
 
 function extractText(node: React.ReactNode): string {
@@ -189,4 +190,5 @@ export const mdxComponents: MDXComponents = {
   hr: Hr,
   aside: Aside,
   Mermaid: MermaidBlock,
+  MeshaCommandBuilder,
 };

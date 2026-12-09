@@ -59,7 +59,7 @@ export default function DevPage() {
         </div>
       </ChannelHeader>
 
-      <figure className="mt-6 grid items-center gap-5 border border-line/22 p-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      {/* <figure className="mt-6 grid items-center gap-5 border border-line/22 p-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <video
           className="block aspect-video w-full bg-black object-contain"
           autoPlay
@@ -78,7 +78,7 @@ export default function DevPage() {
           <span className="mt-2 block text-lg font-semibold text-ink-100">Entropy DAW</span>A native digital audio
           workstation built with Entropy Engine, with MIDI sequencing, synthesis, and audio mixing.
         </figcaption>
-      </figure>
+      </figure> */}
 
       <div className="mt-8">
         <DevExplorer items={posts.map(toMediaItem)} />

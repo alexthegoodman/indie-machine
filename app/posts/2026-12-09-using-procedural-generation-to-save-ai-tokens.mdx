@@ -1,0 +1,125 @@
+---
+title: "Using Procedural Generation to Save AI Tokens in 3D Workflows"
+date: 2026-12-09
+kind: dev
+series: Mesha
+repo_link: https://github.com/alexthegoodman/mesha-vite
+image: "/images/mesha/rust-dome.png"
+---
+
+Asking an LLM to write raw Three.js geometry, `.obj` vertex buffers, or procedural shaders from scratch burns thousands of output tokens per prop—and still produces broken meshes. You get floating table legs, z-fighting wall panels, inverted normals, and proportions that fall apart the moment you ask for a second variation.
+
+Cloud text-to-3D APIs solve the mesh quality problem, but they trade token cost for credit cost. Every time a prop is the wrong width, lacks a doorway, or clashes with the rest of your level, you pay another generation credit and wait in another queue.
+
+With [`mesha-cli`](https://www.npmjs.com/package/mesha-cli) (and its visual companion [`mesha-vite`](https://github.com/alexthegoodman/mesha-vite)), an AI agent never generates triangles. It inspects a compact JSON schema and emits a ~60-token manifest. Mesha handles the geometry, materials, and structural validation locally.
+
+![Post-apocalyptic rust dome exported by mesha-cli](/images/mesha/rust-dome.png)
+
+## Why Tokenizing Geometry Directly Is a Dead End
+
+Consider what happens when you ask a frontier coding model to generate a single post-apocalyptic dome landmark or a wrecked car in Three.js:
+
+1. **Prompt + code generation**: 2,000 to 6,000 output tokens for the first draft.
+2. **Coordinate bugs**: A window frame clips through a buttress, or the wheels sit above the ground plane (`y > 0`). You spend another 2,000+ tokens describing the visual bug in text and regenerating.
+3. **Zero reusability**: When you need 15 variations of a ruined wall or barricade for a level, the model either copy-pastes the same geometry or burns another 15,000 tokens writing bespoke variations.
+
+Procedural generators invert that ratio. The geometry math is written once in TypeScript, tested against bounds and structural rules, and parameterized. The LLM's job shrinks to **semantic selection**: choosing which object, which preset, and which parameter overrides fit the user's scene.
+
+![Wasteland wreck car, concrete barricade, and brick ruin exported by mesha-cli](/images/mesha/wasteland-kit.png)
+
+## Step 1: Give the Agent `mesha inspect --json`
+
+Every object and scene in Mesha exposes its parameter names, types, numeric bounds, enum values, named presets, and rules via `--json`:
+
+```bash
+npx mesha-cli inspect architecture.rust_dome --json
+```
+
+Instead of stuffing geometry code into an LLM's context window, your agent reads a concise schema: parameter `storeys` (integer range), `breach` (angle), `brokenPanes` (0..1), `shellFinish` (`metal.rust`, `metal.rustDark`, etc.), and named presets like `"Last sanctuary"`, `"Irradiated reactor"`, or `"Collapsed ark"`.
+
+That means even a small local model—not just a cloud frontier model—can reliably pick valid parameters without hallucinating geometry APIs.
+
+## Step 2: Emit a Tiny `--config` Manifest
+
+Once the agent knows the available IDs (`npx mesha-cli list --json`) and their parameters, it emits a compact JSON manifest instead of mesh code:
+
+```json
+{
+  "outDir": "./wasteland-kit",
+  "jobs": [
+    {
+      "id": "architecture.rust_dome",
+      "preset": "Last sanctuary",
+      "vary": 2,
+      "seed": 41,
+      "params": { "storeys": 5, "breach": 125 }
+    },
+    {
+      "id": "architecture.ruin",
+      "preset": "Concrete block stump",
+      "vary": 4,
+      "seed": 8,
+      "lock": ["group:materials"]
+    },
+    {
+      "id": "street.barricade",
+      "vary": 6,
+      "seed": 12,
+      "lock": ["group:materials"]
+    },
+    {
+      "id": "transport.wreck_car",
+      "vary": 3,
+      "seed": 19
+    }
+  ]
+}
+```
+
+Run the entire manifest in one command:
+
+```bash
+npx mesha-cli export --config ./wasteland.json --skip-invalid --json
+```
+
+In our local benchmarks on Node 24:
+- `architecture.rust_dome` (`"Last sanctuary"`): `84.4 ms`, `43,668` triangles, `1.89 MB`
+- `architecture.ruin` (`"Concrete block stump"`): `27.5 ms`, `5,924` triangles, `270 KB`
+- `transport.wreck_car`: `11.0 ms`, `3,918` triangles, `153 KB`
+- `street.barricade`: `7.5 ms`, `168` triangles, `14.5 KB`
+
+One ~140-token JSON file produced 15 distinct, game-ready `.glb` assets in under half a second, with zero cloud calls.
+
+<MeshaCommandBuilder />
+
+## Step 3: Use `--dry-run`, `--skip-invalid`, and `--strict` as Guardrails
+
+When an LLM or automated pipeline generates parameter overrides, you still want deterministic validation before writing assets to disk. Mesha CLI ships three flags designed specifically for automated loops:
+
+1. **`--dry-run`**: Resolves every parameter, expands `--vary` and `--range` combinations, and runs all object geometry rules without writing `.glb` files. If an agent proposes an invalid combination, you catch it in milliseconds.
+2. **`--skip-invalid`**: During large `--range` or `--vary` sweeps, silently skips any parameter combination that violates an object's structural rules instead of producing broken geometry.
+3. **`--strict`**: Exits with a non-zero exit code on any rule violation, so an agent tool-call loop or CI pipeline gets an immediate machine-readable failure in `--json` output.
+
+Because `--json` returns `{ exported, skipped, failed, items: [...] }` with exact bounding boxes (`bounds.min`, `bounds.max`), triangle counts, and rule violations per item, an agent can also verify that a spawned building actually fits inside a level's lot footprint before placing it.
+
+## Multi-Genre Scene Inspiration for AI Agents
+
+Because the same JSON manifest pattern works across every category in Mesha, you can build an AI-assisted level generator that switches genres simply by swapping object IDs and presets:
+
+- **Urban / Tactical**: Combine `architecture.city_block` (`17.9 ms`, `7,120` triangles) with `street.barricade` and `street.barrel` (`11.3 ms`, `864` triangles) for instant greybox-to-textured street blocks.
+- **Sci-Fi Outpost**: Pair `transport.gunship` (`14.6 ms`, `10,484` triangles) with `architecture.hab_lodge` (`60.9 ms`, `75,816` triangles) and `household.crate` (`6.8–13.7 ms`).
+- **Cyberpunk Alley**: Combine `street.vending_machine` (`"Cyberpunk neon"`) and `street.arcade_cabinet` (`"Cyberpunk terminal"`) with `glow.cyan` and `glow.violet` overrides.
+
+![Concrete city block exported by mesha-cli](/images/mesha/city-block.png)
+
+![Sci-fi gunship exported by mesha-cli](/images/mesha/gunship.png)
+
+## The Token & Cost Comparison
+
+| Approach | Token / Credit Cost per 20 Props | Reproducible from Config? | Guaranteed Bounds & Rules? |
+| --- | --- | --- | --- |
+| Raw LLM Three.js code | ~20,000–60,000 tokens + retries | Fragile | No |
+| Cloud Text-to-3D API | 20× generation credits | No | Varies |
+| LLM + `mesha-cli --config` | ~150 tokens once | Yes (seed + JSON) | Yes (`--strict` / `--skip-invalid`) |
+
+If you are building an AI-assisted level editor, a procedural world builder, or an agentic game pipeline, offloading geometry to `mesha-cli` turns 3D asset creation from an expensive, flaky generation step into a cheap, deterministic tool call.
