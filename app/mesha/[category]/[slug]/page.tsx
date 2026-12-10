@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const obj = getMeshaObject(category, slug);
   if (!obj) return {};
 
-  const title = `${obj.name} (${obj.id}) — Mesha CLI 3D Model | ${SITE_NAME}`;
+  const title = `${obj.name} (${obj.id}) — Mesha CLI Free 3D Model | ${SITE_NAME}`;
   const description = `${obj.description} ${obj.params.length} procedural parameters, ${obj.presets.length} presets, and GLB export via npx mesha-cli export ${obj.id}.`;
 
   return {

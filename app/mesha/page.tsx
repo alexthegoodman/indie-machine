@@ -5,14 +5,14 @@ import { getMeshaCatalog } from "@/lib/mesha";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: `Mesha CLI 3D Model Library | ${SITE_NAME}`,
+  title: `Mesha CLI Free 3D Model Library | ${SITE_NAME}`,
   description:
-    "Browse all 93 procedural 3D models in Mesha CLI with 2x2 variation previews, parameter references, presets, and copy-paste GLB export commands.",
+    "Browse all 93 procedural free 3D models in Mesha CLI with 2x2 variation previews, parameter references, presets, and copy-paste GLB export commands.",
   alternates: { canonical: "/mesha" },
   openGraph: {
-    title: `Mesha CLI 3D Model Library | ${SITE_NAME}`,
+    title: `Mesha CLI Free 3D Model Library | ${SITE_NAME}`,
     description:
-      "Browse all 93 procedural 3D models in Mesha CLI with 2x2 variation previews, parameter references, and copy-paste GLB export commands.",
+      "Browse all 93 procedural free 3D models in Mesha CLI with 2x2 variation previews, parameter references, and copy-paste GLB export commands.",
     url: "/mesha",
     siteName: SITE_NAME,
     type: "website",
@@ -38,7 +38,7 @@ export default function MeshaHubPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "Mesha CLI 3D Model Library",
+    name: "Mesha CLI Free 3D Model Library",
     description: `Documentation and 2x2 variation previews for all ${catalog.totalObjects} procedural 3D models in mesha-cli.`,
     url: absoluteUrl("/mesha"),
     mainEntity: {

@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cat = getMeshaCategory(slug);
   if (!cat) return {};
 
-  const title = `${cat.name} 3D Models — Mesha CLI | ${SITE_NAME}`;
+  const title = `${cat.name} Free 3D Models — Mesha CLI | ${SITE_NAME}`;
   const description = `${CATEGORY_BLURBS[cat.slug] ?? `Procedural ${cat.name} models in Mesha CLI.`} Browse all ${cat.count} ${cat.name.toLowerCase()} objects with 2x2 variation previews and GLB export commands.`;
 
   return {
@@ -51,7 +51,7 @@ export default async function MeshaCategoryPage({ params }: Props) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: `${cat.name} — Mesha CLI 3D Models`,
+    name: `${cat.name} — Mesha CLI Free 3D Models`,
     description: CATEGORY_BLURBS[cat.slug] ?? `Procedural ${cat.name} models in Mesha CLI.`,
     url: absoluteUrl(`/mesha/${cat.slug}`),
   };
