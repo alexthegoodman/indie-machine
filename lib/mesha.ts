@@ -1,5 +1,4 @@
-import fs from "node:fs";
-import path from "node:path";
+import catalogData from "./mesha-catalog.json";
 
 export interface MeshaParam {
   id: string;
@@ -83,14 +82,8 @@ export interface MeshaCatalog {
   objects: MeshaObject[];
 }
 
-let cachedCatalog: MeshaCatalog | null = null;
-
 export function getMeshaCatalog(): MeshaCatalog {
-  if (cachedCatalog) return cachedCatalog;
-  const filePath = path.join(process.cwd(), "generated", "mesha-catalog.json");
-  const raw = fs.readFileSync(filePath, "utf8");
-  cachedCatalog = JSON.parse(raw) as MeshaCatalog;
-  return cachedCatalog;
+  return catalogData as unknown as MeshaCatalog;
 }
 
 export function getMeshaCategories(): MeshaCategory[] {
