@@ -6,6 +6,7 @@ import { COURSES } from "@/lib/courses";
 import { getAllLinks } from "@/lib/links";
 import { COMPARISONS } from "@/lib/getfreeai-comparisons";
 import { ALL_STATIONS } from "@/lib/studio-stations";
+import { getMeshaObjects } from "@/lib/mesha";
 
 export function GET() {
   const series = getAllSeries()
@@ -42,6 +43,10 @@ export function GET() {
     (c) => `- [${c.headline}](${absoluteUrl(`/free-ai/vs/${c.slug}`)}): ${c.tagline}.`,
   ).join("\n");
 
+  const meshaModels = getMeshaObjects()
+    .map((m) => `- [${m.name} (${m.id})](${absoluteUrl(m.href)}): ${m.description}`)
+    .join("\n");
+
   const body = `# ${SITE_NAME}
 
 > ${SITE_DESCRIPTION}
@@ -55,6 +60,7 @@ Indie Machine reviews developer tools and keeps an engineering journal. Build po
 - [Game announcements](${absoluteUrl("/announcements")}): Curated indie game announcements with impression badges.
 - [Trending links](${absoluteUrl("/links")}): Trending tech, gaming and business stories with a short take on each and a link to the source.
 - [Courses](${absoluteUrl("/courses")}): Free interactive courses, step by step with quizzes.
+- [Mesha 3D Models](${absoluteUrl("/mesha")}): Procedural 3D model library for mesha-cli (GLB export, parameters, presets, 2x2 previews).
 - [Dev posts](${absoluteUrl("/dev")}): Rust and native engineering build log.
 - [Advertise](${absoluteUrl("/promote")}): Advertising for makers: monthly ad slots and paid reviews.
 - [Article archive](${absoluteUrl("/archive")}): All articles, newest first.
@@ -75,6 +81,10 @@ ${stations}
 ## Comparisons (getfreeai.online)
 
 ${comparisons}
+
+## Mesha CLI 3D Models
+
+${meshaModels}
 
 ## Trending links
 

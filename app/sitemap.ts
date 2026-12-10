@@ -5,6 +5,7 @@ import { COURSES } from "@/lib/courses";
 import { LINK_TOPICS, getAllLinks } from "@/lib/links";
 import { COMPARISONS } from "@/lib/getfreeai-comparisons";
 import { ALL_STATIONS } from "@/lib/studio-stations";
+import { getMeshaCategories, getMeshaObjects } from "@/lib/mesha";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getAllPosts();
@@ -74,5 +75,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   ];
 
-  return [...staticRoutes, ...courseRoutes, ...postRoutes, ...linkRoutes, ...seriesRoutes];
+  const meshaRoutes: MetadataRoute.Sitemap = [
+    { url: `${SITE_URL}/mesha`, changeFrequency: "weekly", priority: 0.9 },
+    ...getMeshaCategories().map((c) => ({
+      url: `${SITE_URL}/mesha/${c.slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+    ...getMeshaObjects().map((o) => ({
+      url: `${SITE_URL}${o.href}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.75,
+    })),
+  ];
+
+  return [...staticRoutes, ...meshaRoutes, ...courseRoutes, ...postRoutes, ...linkRoutes, ...seriesRoutes];
 }

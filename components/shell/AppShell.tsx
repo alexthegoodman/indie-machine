@@ -13,6 +13,7 @@ import { AnalyticsTracker } from "./AnalyticsTracker";
 import {
   BookmarkIcon,
   CapIcon,
+  CubeIcon,
   DiamondIcon,
   GamepadIcon,
   HomeIcon,
@@ -34,6 +35,7 @@ const PRIMARY = [
   { href: "/dev", label: "Dev Log", short: "Dev Log", Icon: TerminalIcon },
   { href: "/free-ai", label: "Free AI", short: "Free AI", Icon: SparkIcon },
   { href: "/courses", label: "Free Courses", short: "Courses", Icon: CapIcon },
+  { href: "/mesha", label: "Free 3D Models", short: "Free 3D", Icon: CubeIcon },
 ] as const;
 
 const SECONDARY = [

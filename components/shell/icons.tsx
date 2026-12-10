@@ -152,3 +152,9 @@ export const PlusIcon = (p: IconProps) => (
     <path d="M12 5v14M5 12h14" />
   </Svg>
 );
+export const CubeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3z" />
+    <path d="M12 12 4 7.5M12 12l8-4.5M12 12v9" />
+  </Svg>
+);

@@ -22,7 +22,7 @@ export type LibraryState = {
 
 const KEY = "im-library-v1";
 const HISTORY_LIMIT = 60;
-const EMPTY: LibraryState = { saved: [], history: [], progress: {}, autoAdvance: true };
+const EMPTY: LibraryState = { saved: [], history: [], progress: {}, autoAdvance: true, railCompact: true };
 
 let state: LibraryState = EMPTY;
 let loaded = false;
@@ -33,7 +33,7 @@ function load() {
   loaded = true;
   try {
     const raw = window.localStorage.getItem(KEY);
-    if (raw) state = { ...EMPTY, ...JSON.parse(raw) };
+    if (raw) state = { ...EMPTY, ...JSON.parse(raw), railCompact: true };
   } catch {
     state = EMPTY;
   }
