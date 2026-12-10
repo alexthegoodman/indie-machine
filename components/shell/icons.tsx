@@ -158,3 +158,10 @@ export const CubeIcon = (p: IconProps) => (
     <path d="M12 12 4 7.5M12 12l8-4.5M12 12v9" />
   </Svg>
 );
+export const NewsIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 5h13v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+    <path d="M17 9h3v9a2 2 0 0 1-2 2h-1" />
+    <path d="M8 9h5M8 13h5M8 17h3" />
+  </Svg>
+);

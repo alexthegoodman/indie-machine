@@ -3,6 +3,7 @@ import { getAllPosts, getAllSeries } from "@/lib/posts";
 import { SITE_URL } from "@/lib/site";
 import { COURSES } from "@/lib/courses";
 import { LINK_TOPICS, getAllLinks } from "@/lib/links";
+import { getAllNews } from "@/lib/news";
 import { COMPARISONS } from "@/lib/getfreeai-comparisons";
 import { ALL_STATIONS } from "@/lib/studio-stations";
 import { getMeshaCategories, getMeshaObjects } from "@/lib/mesha";
@@ -30,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/dev`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/announcements`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/links`, changeFrequency: "daily", priority: 0.8 },
+    { url: `${SITE_URL}/news`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/games`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/promote`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${SITE_URL}/archive`, changeFrequency: "daily", priority: 0.8 },
@@ -89,5 +91,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   ];
 
-  return [...staticRoutes, ...meshaRoutes, ...courseRoutes, ...postRoutes, ...linkRoutes, ...seriesRoutes];
+  const newsRoutes: MetadataRoute.Sitemap = getAllNews().map((item) => ({
+    url: `${SITE_URL}/news/${item.slug}`,
+    lastModified: item.date,
+    changeFrequency: "weekly" as const,
+    priority: 0.6,
+  }));
+
+  return [...staticRoutes, ...meshaRoutes, ...courseRoutes, ...postRoutes, ...linkRoutes, ...newsRoutes, ...seriesRoutes];
 }
