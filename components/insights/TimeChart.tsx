@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { bucketLabel, exact } from "@/lib/analytics/format";
 
 type Point = { t: string; v: number };
+export type ChartOverlay = { label: string; color: string; points: Point[]; dashed?: boolean };
 
 const H = 240;
 const PAD = { top: 16, right: 16, bottom: 28, left: 48 };
@@ -21,11 +22,13 @@ export function TimeChart({
   label,
   points,
   prev,
+  overlays = [],
   grain,
 }: {
   label: string;
   points: Point[];
   prev: Point[];
+  overlays?: ChartOverlay[];
   grain: "hour" | "day" | "week";
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -41,7 +44,10 @@ export function TimeChart({
   }, []);
 
   const n = points.length;
-  const max = useMemo(() => niceMax(Math.max(1, ...points.map((p) => p.v), ...prev.map((p) => p.v))), [points, prev]);
+  const max = useMemo(
+    () => niceMax(Math.max(1, ...points.map((p) => p.v), ...prev.map((p) => p.v), ...overlays.flatMap((o) => o.points.map((p) => p.v)))),
+    [points, prev, overlays],
+  );
   const iw = w - PAD.left - PAD.right;
   const ih = H - PAD.top - PAD.bottom;
   const x = (i: number) => PAD.left + (n <= 1 ? iw / 2 : (i / (n - 1)) * iw);
@@ -82,6 +88,14 @@ export function TimeChart({
           </svg>
           previous period
         </span>
+        {overlays.map((o) => (
+          <span key={o.label} className="flex items-center gap-2">
+            <svg width="18" height="4" aria-hidden>
+              <line x1="0" y1="2" x2="18" y2="2" stroke={o.color} strokeWidth="2" strokeDasharray={o.dashed ? "4 3" : undefined} />
+            </svg>
+            {o.label}
+          </span>
+        ))}
       </div>
       <svg
         width={w}
@@ -112,10 +126,27 @@ export function TimeChart({
         )}
         <path d={area} fill="var(--color-accent)" fillOpacity={0.08} />
         {prev.length > 0 && <path d={line(prev)} fill="none" stroke="var(--color-ink-500)" strokeWidth={2} strokeDasharray="4 3" />}
+        {overlays.map((o) =>
+          o.points.length > 0 ? (
+            <path
+              key={o.label}
+              d={line(o.points)}
+              fill="none"
+              stroke={o.color}
+              strokeWidth={2}
+              strokeDasharray={o.dashed ? "4 3" : undefined}
+              strokeLinejoin="round"
+            />
+          ) : null,
+        )}
         <path d={line(points)} fill="none" stroke="var(--color-accent)" strokeWidth={2} strokeLinejoin="round" />
         {hp && hover !== null && (
           <g pointerEvents="none">
             <line x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={PAD.top + ih} stroke="var(--color-ink-300)" strokeOpacity={0.5} />
+            {overlays.map((o) => {
+              const op = o.points[hover];
+              return op ? <circle key={o.label} cx={x(hover)} cy={y(op.v)} r={3.5} fill={o.color} stroke="var(--color-ink)" strokeWidth={1.5} /> : null;
+            })}
             <circle cx={x(hover)} cy={y(hp.v)} r={4} fill="var(--color-accent)" stroke="var(--color-ink)" strokeWidth={2} />
           </g>
         )}
@@ -134,6 +165,19 @@ export function TimeChart({
             <strong className="text-sm text-ink-100">{exact(hp.v)}</strong>
             <span className="text-ink-400">{label.toLowerCase()}</span>
           </div>
+          {overlays.map((o) => {
+            const op = o.points[hover];
+            if (!op) return null;
+            return (
+              <div key={o.label} className="mt-0.5 flex items-center gap-2">
+                <svg width="12" height="4" aria-hidden>
+                  <line x1="0" y1="2" x2="12" y2="2" stroke={o.color} strokeWidth="2" strokeDasharray={o.dashed ? "3 2" : undefined} />
+                </svg>
+                <strong className="text-ink-200">{exact(op.v)}</strong>
+                <span className="text-ink-400">{o.label}</span>
+              </div>
+            );
+          })}
           {hprev && (
             <div className="mt-0.5 flex items-center gap-2">
               <svg width="12" height="4" aria-hidden>

@@ -513,3 +513,143 @@ export async function exportRows(q: Query, limit = 100_000): Promise<EventRow[]>
     FROM analytics_events e WHERE ${where(q)} ORDER BY e.id DESC LIMIT ${limit}
   `);
 }
+
+// --- Server-side hits (compact daily rollup) -------------------------------------------------
+
+function serverLike(glob: string): string {
+  return glob.replace(/[\\%_]/g, (c) => `\\${c}`).replace(/\*/g, "%");
+}
+
+function serverWhere(q: Query, opts: { ua?: string; verdict?: string } = {}): Sql {
+  const fromDay = q.from.toISOString().slice(0, 10);
+  const toDay = new Date(Math.max(q.from.getTime(), q.to.getTime() - 1)).toISOString().slice(0, 10);
+  const parts: Sql[] = [sql`h."day" >= ${fromDay}::date AND h."day" <= ${toDay}::date`];
+
+  for (const f of q.filters) {
+    let col: Sql | null = null;
+    if (f.dim === "path") col = sql`h."path"`;
+    else if (f.dim === "section") col = sql`(CASE WHEN h."path" = '/' THEN '/' ELSE '/' || split_part(h."path", '/', 2) END)`;
+    else if (f.dim === "device") col = sql`u."device"`;
+    else if (f.dim === "browser") col = sql`u."browser"`;
+    else if (f.dim === "os") col = sql`u."os"`;
+    if (!col) continue;
+    if (f.value === "(none)") parts.push(f.neg ? sql`${col} IS NOT NULL` : sql`${col} IS NULL`);
+    else if (f.value.includes("*")) {
+      const like = sql`${col} LIKE ${serverLike(f.value)}`;
+      parts.push(f.neg ? sql`NOT COALESCE(${like}, false)` : like);
+    } else parts.push(f.neg ? sql`${col} IS DISTINCT FROM ${f.value}` : sql`${col} = ${f.value}`);
+  }
+
+  if (opts.ua) {
+    parts.push(opts.ua.includes("*") ? sql`u."ua" LIKE ${serverLike(opts.ua)}` : sql`u."ua" = ${opts.ua}`);
+  }
+  if (opts.verdict && opts.verdict !== "all") {
+    parts.push(sql`h."verdict" = ${opts.verdict}`);
+  }
+
+  return Prisma.join(parts, " AND ");
+}
+
+export type ServerSeriesPoint = {
+  t: string;
+  humanVisitors: number;
+  humanPageviews: number;
+  flaggedVisitors: number;
+  flaggedPageviews: number;
+};
+
+/** Daily/weekly server-side counts aligned to the same buckets as `series()`. Empty for hourly grain. */
+export async function serverSeries(q: Query, opts: { ua?: string } = {}): Promise<ServerSeriesPoint[]> {
+  if (q.grain === "hour") return [];
+  const step = `1 ${q.grain}`;
+  const fromDay = q.from.toISOString().slice(0, 10);
+  const toDay = new Date(Math.max(q.from.getTime(), q.to.getTime() - 1)).toISOString().slice(0, 10);
+  return run<ServerSeriesPoint>(sql`
+    WITH b AS (
+      SELECT generate_series(
+        date_trunc(${q.grain}, ${fromDay}::date::timestamp),
+        date_trunc(${q.grain}, ${toDay}::date::timestamp),
+        ${step}::interval
+      ) AS t
+    ),
+    hits AS (
+      SELECT date_trunc(${q.grain}, h."day"::timestamp) AS t, h."visitorHash", h."verdict", h."views"
+      FROM server_page_hits h
+      JOIN server_user_agents u ON u."id" = h."uaId"
+      WHERE ${serverWhere(q, opts)}
+    )
+    SELECT to_char(b.t, 'YYYY-MM-DD"T"HH24:MI') AS t,
+      (count(DISTINCT hits."visitorHash") FILTER (WHERE hits."verdict" = 'human'))::int AS "humanVisitors",
+      (COALESCE(sum(hits."views") FILTER (WHERE hits."verdict" = 'human'), 0))::int AS "humanPageviews",
+      (count(DISTINCT hits."visitorHash") FILTER (WHERE hits."verdict" <> 'human'))::int AS "flaggedVisitors",
+      (COALESCE(sum(hits."views") FILTER (WHERE hits."verdict" <> 'human'), 0))::int AS "flaggedPageviews"
+    FROM b LEFT JOIN hits ON hits.t = b.t
+    GROUP BY b.t ORDER BY b.t
+  `);
+}
+
+export type ServerTrafficSummary = {
+  totals: {
+    humanVisitors: number;
+    humanPageviews: number;
+    suspectVisitors: number;
+    suspectPageviews: number;
+    botVisitors: number;
+    botPageviews: number;
+  };
+  userAgents: { ua: string; browser: string | null; os: string | null; device: string; verdict: string; visitors: number; pageviews: number }[];
+  pages: { path: string; visitors: number; pageviews: number }[];
+};
+
+export async function serverTraffic(q: Query, opts: { ua?: string; verdict?: string } = {}): Promise<ServerTrafficSummary> {
+  const wAll = serverWhere(q, { ua: opts.ua });
+  const wFiltered = serverWhere(q, opts);
+  const [totalsRows, userAgents, pages] = await Promise.all([
+    run<ServerTrafficSummary["totals"]>(sql`
+      SELECT
+        (count(DISTINCT h."visitorHash") FILTER (WHERE h."verdict" = 'human'))::int AS "humanVisitors",
+        (COALESCE(sum(h."views") FILTER (WHERE h."verdict" = 'human'), 0))::int AS "humanPageviews",
+        (count(DISTINCT h."visitorHash") FILTER (WHERE h."verdict" = 'suspect'))::int AS "suspectVisitors",
+        (COALESCE(sum(h."views") FILTER (WHERE h."verdict" = 'suspect'), 0))::int AS "suspectPageviews",
+        (count(DISTINCT h."visitorHash") FILTER (WHERE h."verdict" = 'bot'))::int AS "botVisitors",
+        (COALESCE(sum(h."views") FILTER (WHERE h."verdict" = 'bot'), 0))::int AS "botPageviews"
+      FROM server_page_hits h
+      JOIN server_user_agents u ON u."id" = h."uaId"
+      WHERE ${wAll}
+    `),
+    run<ServerTrafficSummary["userAgents"][number]>(sql`
+      SELECT u."ua", u."browser", u."os", u."device", h."verdict",
+        count(DISTINCT h."visitorHash")::int AS "visitors",
+        COALESCE(sum(h."views"), 0)::int AS "pageviews"
+      FROM server_page_hits h
+      JOIN server_user_agents u ON u."id" = h."uaId"
+      WHERE ${wFiltered}
+      GROUP BY u."ua", u."browser", u."os", u."device", h."verdict"
+      ORDER BY "visitors" DESC, "pageviews" DESC
+      LIMIT 15
+    `),
+    run<ServerTrafficSummary["pages"][number]>(sql`
+      SELECT h."path",
+        count(DISTINCT h."visitorHash")::int AS "visitors",
+        COALESCE(sum(h."views"), 0)::int AS "pageviews"
+      FROM server_page_hits h
+      JOIN server_user_agents u ON u."id" = h."uaId"
+      WHERE ${wFiltered}
+      GROUP BY h."path"
+      ORDER BY "visitors" DESC, "pageviews" DESC
+      LIMIT 15
+    `),
+  ]);
+  return {
+    totals: totalsRows[0] ?? {
+      humanVisitors: 0,
+      humanPageviews: 0,
+      suspectVisitors: 0,
+      suspectPageviews: 0,
+      botVisitors: 0,
+      botPageviews: 0,
+    },
+    userAgents,
+    pages,
+  };
+}

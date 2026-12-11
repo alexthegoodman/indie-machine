@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { BarList, Card, Kpi } from "@/components/insights/ui";
-import { TimeChart } from "@/components/insights/TimeChart";
+import { TimeChart, type ChartOverlay } from "@/components/insights/TimeChart";
 import { Heatmap } from "@/components/insights/Heatmap";
-import { breakdown, heatmap, kpis, liveNow, series } from "@/lib/analytics/reports";
+import { breakdown, heatmap, kpis, liveNow, series, serverSeries, serverTraffic } from "@/lib/analytics/reports";
 import { duration, exact, num, pct } from "@/lib/analytics/format";
 import { one } from "@/lib/analytics/query";
 import type { ViewProps } from "./types";
@@ -12,10 +12,16 @@ type Metric = keyof typeof METRICS;
 
 export async function Overview({ q, links, params }: ViewProps) {
   const metric: Metric = (one(params, "metric") as Metric) in METRICS ? (one(params, "metric") as Metric) : "visitors";
-  const [k, s, live, pages, sources, entries, countries, devices, browsers, oses, screens, campaigns, names, outbound, sections, heat] =
+  const sua = one(params, "sua")?.trim() || undefined;
+  const sverdict = one(params, "sverdict") || "human";
+  const sbots = one(params, "sbots") === "1";
+
+  const [k, s, srvSeries, srvTraffic, live, pages, sources, entries, countries, devices, browsers, oses, screens, campaigns, names, outbound, sections, heat] =
     await Promise.all([
       kpis(q),
       series(q),
+      serverSeries(q, { ua: sua }),
+      serverTraffic(q, { ua: sua, verdict: sverdict }),
       liveNow(),
       breakdown(q, "path", { name: "pageview" }),
       breakdown(q, "source"),
@@ -33,6 +39,34 @@ export async function Overview({ q, links, params }: ViewProps) {
     ]);
   const total = k.now.visitors;
   const { now, prev } = k;
+
+  const showServerOverlay = q.grain !== "hour" && (metric === "visitors" || metric === "pageviews");
+  const srvMap = new Map(srvSeries.map((p) => [p.t, p]));
+  const overlays: ChartOverlay[] = showServerOverlay
+    ? [
+        {
+          label: sua ? "Server (human-like, filtered UA)" : "Server (human-like)",
+          color: "#38bdf8",
+          points: s.now.map((p) => {
+            const row = srvMap.get(p.t);
+            return { t: p.t, v: metric === "visitors" ? (row?.humanVisitors ?? 0) : (row?.humanPageviews ?? 0) };
+          }),
+        },
+        ...(sbots
+          ? [
+              {
+                label: "Server (flagged / bot)",
+                color: "#f59e0b",
+                dashed: true,
+                points: s.now.map((p) => {
+                  const row = srvMap.get(p.t);
+                  return { t: p.t, v: metric === "visitors" ? (row?.flaggedVisitors ?? 0) : (row?.flaggedPageviews ?? 0) };
+                }),
+              },
+            ]
+          : []),
+      ]
+    : [];
 
   return (
     <div className="space-y-4">
@@ -55,8 +89,21 @@ export async function Overview({ q, links, params }: ViewProps) {
 
       <Card
         title={METRICS[metric]}
+        note={
+          q.grain === "hour" && (metric === "visitors" || metric === "pageviews")
+            ? "Server-side hits are bucketed by day; switch to 7D or longer to see the server-side overlay."
+            : undefined
+        }
         action={
-          <nav aria-label="Chart measure" className="flex gap-3">
+          <nav aria-label="Chart measure" className="flex flex-wrap items-center gap-3">
+            {(metric === "visitors" || metric === "pageviews") && q.grain !== "hour" && (
+              <Link
+                href={links.with({ sbots: sbots ? undefined : "1" })}
+                className={sbots ? "text-[#f59e0b]!" : "text-ink-500! hover:text-ink-100!"}
+              >
+                {sbots ? "HIDE BOTS" : "SHOW BOTS"}
+              </Link>
+            )}
             {(Object.keys(METRICS) as Metric[]).map((m) => (
               <Link key={m} href={links.with({ metric: m === "visitors" ? undefined : m })} aria-current={m === metric ? "true" : undefined} className={m === metric ? "text-accent!" : "text-ink-500! hover:text-ink-100!"}>
                 {METRICS[m].toUpperCase()}
@@ -70,6 +117,7 @@ export async function Overview({ q, links, params }: ViewProps) {
           grain={q.grain}
           points={s.now.map((p) => ({ t: p.t, v: p[metric] }))}
           prev={s.prev.map((p) => ({ t: p.t, v: p[metric] }))}
+          overlays={overlays}
         />
       </Card>
 
@@ -111,6 +159,107 @@ export async function Overview({ q, links, params }: ViewProps) {
           <BarList rows={names} dim="name" links={links} metric="events" step={(k) => `e:${k}`} />
         </Card>
       </div>
+
+      <Card
+        title="Server-side traffic"
+        note="Daily per-visitor page rollups captured at the server proxy (excludes prefetches & static assets)."
+        action={
+          <div className="flex flex-wrap items-center gap-3">
+            {(["human", "suspect", "bot", "all"] as const).map((v) => (
+              <Link
+                key={v}
+                href={links.with({ sverdict: v === "human" ? undefined : v })}
+                className={sverdict === v ? "text-[#38bdf8]!" : "text-ink-500! hover:text-ink-100!"}
+              >
+                {v.toUpperCase()}
+              </Link>
+            ))}
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-4 text-[12px]">
+            <span className="text-[#38bdf8]">
+              Human-like: <strong>{exact(srvTraffic.totals.humanVisitors)}</strong> visitors ·{" "}
+              <strong>{exact(srvTraffic.totals.humanPageviews)}</strong> views
+            </span>
+            <span className="text-ink-400">
+              Suspect: <strong>{exact(srvTraffic.totals.suspectVisitors)}</strong> ·{" "}
+              <strong>{exact(srvTraffic.totals.suspectPageviews)}</strong> views
+            </span>
+            <span className="text-[#f59e0b]">
+              Bot: <strong>{exact(srvTraffic.totals.botVisitors)}</strong> ·{" "}
+              <strong>{exact(srvTraffic.totals.botPageviews)}</strong> views
+            </span>
+            <form method="get" action="/insights" className="ml-auto flex flex-wrap items-center gap-1.5">
+              {links.hidden(["sua"]).map(([k, v], i) => (
+                <input key={`${k}-${i}`} type="hidden" name={k} value={v} />
+              ))}
+              <input
+                type="text"
+                name="sua"
+                defaultValue={sua ?? ""}
+                placeholder="Filter User-Agent (e.g. *iPhone*)"
+                aria-label="Filter server-side User-Agent"
+                className="h-8 w-64 border border-line/28 bg-ink px-2 text-[11px] text-ink-100 focus:border-accent focus:outline-none"
+              />
+              <button className="h-8 cursor-pointer border border-line/28 px-2.5 text-[11px] text-ink-300 hover:border-accent hover:text-accent">
+                FILTER UA
+              </button>
+              {sua && (
+                <Link href={links.with({ sua: undefined })} className="px-1.5 text-[11px] text-ink-500! hover:text-accent!">
+                  CLEAR
+                </Link>
+              )}
+            </form>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div>
+              <div className="mb-2 text-[11px] tracking-[0.08em] text-ink-500 uppercase">User Agents ({sverdict})</div>
+              {srvTraffic.userAgents.length === 0 ? (
+                <p className="text-[12px] text-ink-500">No server-side hits recorded for this filter yet.</p>
+              ) : (
+                <ul className="space-y-1.5 text-[12px]">
+                  {srvTraffic.userAgents.map((r) => (
+                    <li key={`${r.ua}-${r.verdict}`} className="flex items-center justify-between gap-3 border-b border-line/10 pb-1">
+                      <Link
+                        href={links.with({ sua: r.ua })}
+                        title={r.ua}
+                        className="min-w-0 truncate text-ink-200! hover:text-[#38bdf8]!"
+                      >
+                        {r.ua}
+                      </Link>
+                      <span className="shrink-0 tabular-nums text-ink-400">
+                        {exact(r.visitors)}v · {exact(r.pageviews)}p
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div>
+              <div className="mb-2 text-[11px] tracking-[0.08em] text-ink-500 uppercase">Pages viewed ({sverdict})</div>
+              {srvTraffic.pages.length === 0 ? (
+                <p className="text-[12px] text-ink-500">No pages recorded for this filter yet.</p>
+              ) : (
+                <ul className="space-y-1.5 text-[12px]">
+                  {srvTraffic.pages.map((r) => (
+                    <li key={r.path} className="flex items-center justify-between gap-3 border-b border-line/10 pb-1">
+                      <Link href={links.filter("path", r.path)} className="min-w-0 truncate text-ink-200! hover:text-accent!">
+                        {r.path}
+                      </Link>
+                      <span className="shrink-0 tabular-nums text-ink-400">
+                        {exact(r.visitors)}v · {exact(r.pageviews)}p
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </div>
+      </Card>
 
       <Card title="When people visit" note="Sessions with a page view, by weekday and hour.">
         <Heatmap cells={heat} tz={q.tz} />

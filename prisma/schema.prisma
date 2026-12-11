@@ -177,6 +177,43 @@ model AnalyticsEvent {
   @@map("analytics_events")
 }
 
+/// Distinct User-Agent strings seen by the server-side request proxy, stored once so
+/// `server_page_hits` stays compact while still allowing full UA filtering in /insights.
+model ServerUserAgent {
+  id      Int             @id @default(autoincrement())
+  ua      String          @unique
+  browser String?
+  os      String?
+  /// desktop | mobile | tablet | other
+  device  String
+  /// human | suspect | bot (our server-side classification at first sight)
+  verdict String
+  hits    ServerPageHit[]
+
+  @@index([verdict])
+  @@map("server_user_agents")
+}
+
+/// Compact daily rollup of server-side page requests: one row per (day, visitorHash, path, uaId)
+/// with `views` incremented on repeat hits, so reloads don't balloon storage.
+model ServerPageHit {
+  id          BigInt          @id @default(autoincrement())
+  day         DateTime        @db.Date
+  visitorHash String
+  path        String
+  uaId        Int
+  userAgent   ServerUserAgent @relation(fields: [uaId], references: [id], onDelete: Cascade)
+  /// human | suspect | bot (copied from classification so time-series/filter queries avoid joins)
+  verdict     String
+  views       Int             @default(1)
+
+  @@unique([day, visitorHash, path, uaId])
+  @@index([day, verdict])
+  @@index([path, day])
+  @@index([uaId, day])
+  @@map("server_page_hits")
+}
+
 /// One reader's answers to the survey that opens a post (lib/survey.ts). One row per visitor
 /// per survey version. `visitorId`/`sessionId` are the analytics ids, so a response joins to
 /// that visitor's events; source and landing page are the session's, copied at answer time.
