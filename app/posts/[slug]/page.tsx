@@ -12,6 +12,7 @@ import { Chapters } from "@/components/reader/Chapters";
 import { ReaderActions } from "@/components/reader/ReaderActions";
 import { EndCard, UpNextList } from "@/components/reader/UpNext";
 import { YumonChat } from "@/components/reader/YumonChat";
+import { YumonSearchEmbed } from "@/components/reader/YumonSearchEmbed";
 import { PostRest } from "@/components/reader/PostRest";
 import { compilePost } from "@/lib/post-content";
 import { SURVEY_MODE } from "@/lib/survey";
@@ -101,7 +102,9 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
   // While the survey is on, only the intro is sent; PostRest brings the rest after it's answered.
   const surveyed = SURVEY_MODE !== "off";
-  const content = await compilePost(post, surveyed ? "intro" : "all");
+  const [intro, rest] = surveyed
+    ? [await compilePost(post, "intro"), null]
+    : await Promise.all([compilePost(post, "intro-section"), compilePost(post, "body-section")]);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -255,8 +258,9 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
             </div>
 
             <article id={ARTICLE_ID} className="exp-article mt-16 max-w-[780px] min-w-0 break-words">
-              {content}
-              {surveyed && <PostRest key={post.slug} slug={post.slug} />}
+              {intro}
+              <YumonSearchEmbed post={post} />
+              {surveyed ? <PostRest key={post.slug} slug={post.slug} /> : rest}
             </article>
 
             {queue[0] && <EndCard next={queue[0]} />}

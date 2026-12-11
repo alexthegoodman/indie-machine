@@ -9,9 +9,9 @@ import type { Post } from "@/lib/posts";
 import { rehypeFixImagePaths } from "@/lib/rehype-fix-image-paths";
 import { rehypeDropCover } from "@/lib/rehype-drop-cover";
 import { rehypeExperience } from "@/lib/rehype-experience";
-import { rehypeSplitIntro } from "@/lib/rehype-split-intro";
+import { rehypeSplitIntro, type PostPart } from "@/lib/rehype-split-intro";
 
-export async function compilePost(post: Post, part: "all" | "intro" | "rest") {
+export async function compilePost(post: Post, part: PostPart) {
   const { content } = await compileMDX({
     source: post.content,
     components: mdxComponents,
