@@ -14,9 +14,11 @@ export function searchQueryForPost(post: Post): string {
   if (post.product?.name) {
     const tag = post.product.tags.find((t) => t.toLowerCase() !== post.product!.name.toLowerCase());
     return tag ? `${post.product.name} OR ${tag}` : post.product.name;
+    // return post.product.name;
   }
   if (post.series) {
-    return /rust/i.test(post.series) ? post.series : `${post.series} OR rust`;
+    return /rust/i.test(post.series) ? post.series : `${post.series} OR tech news`;
+    // return post.series;
   }
   const words = post.title
     .replace(/[^a-zA-Z0-9\s-]/g, " ")
@@ -24,7 +26,7 @@ export function searchQueryForPost(post: Post): string {
     .map((w) => w.trim())
     .filter((w) => w.length >= 3 && !STOP_WORDS.has(w.toLowerCase()));
   const unique = [...new Set(words)].slice(0, 3);
-  return unique.length > 0 ? unique.join(" OR ") : "rust";
+  return unique.length > 0 ? unique.join(" OR ") : "tech news";
 }
 
 export function YumonSearchEmbed({ post }: { post: Post }) {
@@ -38,8 +40,8 @@ export function YumonSearchEmbed({ post }: { post: Post }) {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/28 px-5 py-2.5 text-[10px] tracking-[0.14em]">
           <span className="flex items-center gap-2 text-ink-300">
             <span className="text-accent" aria-hidden="true">◎</span>
-            <span className="font-semibold text-ink-100">YUMON SEARCH</span>
-            <span className="hidden text-ink-500 sm:inline">· LIVE INDEX</span>
+            <span className="font-semibold text-ink-100">NO ALGORITHM SEARCH</span>
+            <span className="hidden text-ink-500 sm:inline">· OWN YOUR SEARCH</span>
           </span>
           <a
             href={fullHref}
