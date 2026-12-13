@@ -282,6 +282,12 @@ export function AppShell({
             <RssIcon size={18} />
           </a>
           <Link
+            href="/locations/grand-rapids"
+            className="hidden shrink-0 rounded-full border border-accent/40 bg-accent/10 px-4 py-2 text-[11px] font-semibold tracking-[0.08em] text-accent! transition-colors hover:border-accent hover:bg-accent hover:text-ink! sm:block"
+          >
+            GRAND RAPIDS AI
+          </Link>
+          <Link
             href="/promote"
             className="hidden shrink-0 rounded-full border border-line/15 bg-panel px-4 py-2 text-[11px] font-semibold tracking-[0.08em] text-ink-100! transition-colors hover:border-accent hover:text-accent! sm:block"
           >

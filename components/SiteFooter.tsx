@@ -77,6 +77,9 @@ export function SiteFooter() {
           <Link href="/series" className="hover:text-ink-100">
             SERIES
           </Link>
+          <Link href="/locations/grand-rapids" className="hover:text-ink-100">
+            GRAND RAPIDS AI
+          </Link>
           <Link href="/promote" className="hover:text-ink-100">
             ADVERTISE
           </Link>

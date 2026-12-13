@@ -167,6 +167,30 @@ export default function Home() {
         </section>
       </div>
 
+      <section
+        aria-label="Grand Rapids AI and ML services"
+        className="mt-10 flex flex-col gap-5 rounded-2xl border border-accent/25 bg-panel p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between md:p-7"
+      >
+        <div className="max-w-2xl">
+          <div className="font-mono text-[11px] font-medium tracking-[0.12em] text-accent">
+            GRAND RAPIDS, MI · SPEED. COST. PRIVACY.
+          </div>
+          <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-ink-100">
+            Affordable AI / ML services — fewer tokens, more profits
+          </h2>
+          <p className="mt-2 font-display text-[15px] leading-relaxed text-ink-300">
+            On-premise or cloud deployment, fine-tuning, and from-scratch training for tasks narrow to broad. Concrete
+            ROI without bloated API bills.
+          </p>
+        </div>
+        <Link
+          href="/locations/grand-rapids"
+          className="inline-flex h-11 shrink-0 items-center self-start rounded-full bg-accent px-6 font-display text-[13px] font-semibold tracking-[0.04em] text-ink! transition-colors hover:bg-ink-100 sm:self-center"
+        >
+          GRAND RAPIDS AI
+        </Link>
+      </section>
+
       <AdSlot placement="home" className="mt-14" />
     </PageBody>
   );

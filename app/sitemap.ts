@@ -37,6 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/archive`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/series`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${SITE_URL}/courses`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE_URL}/locations/grand-rapids`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.3 },
   ];
 
